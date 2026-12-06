@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.pokedex"
         minSdk = 24
         targetSdk = 36
-        versionCode = 21
-        versionName = "2.0.4"
+        versionCode = 22
+        versionName = "2.0.5"
     }
 
     // Stable signing key for release builds. CI passes these via environment variables
