@@ -35,7 +35,22 @@ jobs:
       - name: Grant Execute Permission to Gradlew
         run: chmod +x gradlew
 
+      - name: Decode signing keystore
+        env:
+          BORI_KEYSTORE_B64: ${{ secrets.BORI_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$BORI_KEYSTORE_B64" ]; then
+            echo "::error::Secret BORI_KEYSTORE_B64 is missing. Refusing to publish an APK signed with a throwaway debug key."
+            exit 1
+          fi
+          echo "$BORI_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/bori-release.keystore"
+          echo "BORI_KEYSTORE_FILE=$RUNNER_TEMP/bori-release.keystore" >> "$GITHUB_ENV"
+
       - name: Build Release APK
+        env:
+          BORI_KEYSTORE_PASSWORD: ${{ secrets.BORI_KEYSTORE_PASSWORD }}
+          BORI_KEY_ALIAS: ${{ secrets.BORI_KEY_ALIAS }}
+          BORI_KEY_PASSWORD: ${{ secrets.BORI_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Stage Release Artifacts

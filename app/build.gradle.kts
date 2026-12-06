@@ -16,10 +16,25 @@ android {
         versionName = "2.0.4"
     }
 
+    // Stable signing key for release builds. CI passes these via environment variables
+    // (see .github/workflows/release.yml). Without them (local builds) the debug key is used.
+    val releaseKeystorePath = System.getenv("BORI_KEYSTORE_FILE")
+    val hasReleaseKeystore = !releaseKeystorePath.isNullOrBlank() && file(releaseKeystorePath).exists()
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("bori") {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = System.getenv("BORI_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BORI_KEY_ALIAS")
+                keyPassword = System.getenv("BORI_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("bori") else signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -87,7 +102,7 @@ dependencies {
   implementation(libs.androidx.window)
 
   // CameraX
-  val camerax_version = "1.3.0"
+  val camerax_version = "1.6.2"
   implementation("androidx.camera:camera-core:${camerax_version}")
   implementation("androidx.camera:camera-camera2:${camerax_version}")
   implementation("androidx.camera:camera-lifecycle:${camerax_version}")
@@ -99,9 +114,8 @@ dependencies {
   implementation("androidx.room:room-ktx:${room_version}")
   ksp("androidx.room:room-compiler:${room_version}")
   
-  // TFLite Image Classifier
-  implementation("org.tensorflow:tensorflow-lite:2.5.0")
-  implementation("org.tensorflow:tensorflow-lite-support:0.1.0")
+  // LiteRT (formerly TFLite) Image Classifier
+  implementation("com.google.ai.edge.litert:litert:1.4.2")
   
   // OkHttp for Downloading Models
   implementation("com.squareup.okhttp3:okhttp:4.12.0")

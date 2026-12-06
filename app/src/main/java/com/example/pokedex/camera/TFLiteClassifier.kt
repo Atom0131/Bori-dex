@@ -3,9 +3,9 @@ package com.example.pokedex.camera
 import android.content.Context
 import android.graphics.Bitmap
 import org.tensorflow.lite.Interpreter
-import org.tensorflow.lite.support.common.FileUtil
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.channels.FileChannel
 
 class TFLiteClassifier(context: Context) {
     private val interpreter: Interpreter
@@ -14,10 +14,10 @@ class TFLiteClassifier(context: Context) {
     private val intValues = IntArray(224 * 224)
     
     init {
-        val modelBuffer = FileUtil.loadMappedFile(context, "model.tflite")
+        val modelBuffer = loadMappedModel(context, "model.tflite")
         val options = Interpreter.Options().setNumThreads(4)
         interpreter = Interpreter(modelBuffer, options)
-        labels = FileUtil.loadLabels(context, "labels.txt")
+        labels = context.assets.open("labels.txt").bufferedReader().use { it.readLines() }
             .map { it.trim().removePrefix("\uFEFF") }
             .filter { it.isNotEmpty() }
             
@@ -35,6 +35,14 @@ class TFLiteClassifier(context: Context) {
     private val outputArray = Array(1) { FloatArray(labels.size) }
 
     fun getLabels(): List<String> = labels
+
+    private fun loadMappedModel(context: Context, assetName: String): ByteBuffer {
+        context.assets.openFd(assetName).use { fd ->
+            java.io.FileInputStream(fd.fileDescriptor).use { stream ->
+                return stream.channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength)
+            }
+        }
+    }
 
     companion object {
         const val NEGATIVE_LABEL = "no_pokemon"
