@@ -37,9 +37,7 @@ class MainActivity : ComponentActivity() {
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
-        if (isGranted) {
-            renderPokedexContent()
-        }
+        // The Pokedex is always rendered; the scanner shows its own camera prompt if denied.
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,9 +78,8 @@ class MainActivity : ComponentActivity() {
         )
         foldableController.initialize()
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            renderPokedexContent()
-        } else {
+        renderPokedexContent()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             requestPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }

@@ -3493,7 +3493,73 @@ fun PokedexDisplay(
 
 
 
-                    Box(
+                    var cameraGranted by remember {
+                        mutableStateOf(
+                            androidx.core.content.ContextCompat.checkSelfPermission(
+                                context, android.Manifest.permission.CAMERA
+                            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        )
+                    }
+                    var cameraAsked by remember { mutableStateOf(false) }
+                    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+                        ActivityResultContracts.RequestPermission()
+                    ) { granted -> cameraGranted = granted }
+                    DisposableEffect(context) {
+                        val lifecycle = (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+                        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                                cameraGranted = androidx.core.content.ContextCompat.checkSelfPermission(
+                                    context, android.Manifest.permission.CAMERA
+                                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            }
+                        }
+                        lifecycle?.addObserver(observer)
+                        onDispose { lifecycle?.removeObserver(observer) }
+                    }
+
+                    if (!cameraGranted) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Text(
+                                text = "CAMERA ACCESS NEEDED TO SCAN",
+                                color = Color(0xFF00FFCC),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Button(
+                                onClick = {
+                                    if (cameraAsked) {
+                                        context.startActivity(
+                                            android.content.Intent(
+                                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                android.net.Uri.fromParts("package", context.packageName, null)
+                                            )
+                                        )
+                                    } else {
+                                        cameraAsked = true
+                                        cameraPermissionLauncher.launch(android.Manifest.permission.CAMERA)
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FFCC))
+                            ) {
+                                Text(
+                                    text = if (cameraAsked) "OPEN APP SETTINGS" else "GRANT CAMERA",
+                                    color = Color.Black,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "You can still browse the Pokédex or scan a gallery photo.",
+                                color = Color.White.copy(alpha = 0.7f),
+                                fontSize = 12.sp
+                            )
+                        }
+                    } else Box(
 
                         modifier = Modifier
 

@@ -499,7 +499,9 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
 
         val filter = IntentFilter(ACTION_OVERLAY_CONTROL)
         if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(controlReceiver, filter, Context.RECEIVER_EXPORTED)
+            // Exported only in debug builds so adb test scripts can drive the overlay.
+            val flag = if (com.example.pokedex.BuildConfig.DEBUG) Context.RECEIVER_EXPORTED else Context.RECEIVER_NOT_EXPORTED
+            registerReceiver(controlReceiver, filter, flag)
         } else {
             registerReceiver(controlReceiver, filter)
         }
