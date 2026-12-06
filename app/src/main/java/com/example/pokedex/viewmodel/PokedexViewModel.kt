@@ -696,17 +696,6 @@ class PokedexViewModel(
         }
         
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            // SMOKE TEST
-            val testFile = java.io.File("/sdcard/Download/test_image.jpg")
-            if (testFile.exists()) {
-                val bitmap = android.graphics.BitmapFactory.decodeFile(testFile.absolutePath)
-                if (bitmap != null) {
-                    onImageAnalyzed(bitmap)
-                }
-            }
-        }
-
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             pokemonDao.getAllPokemon().collect {
                 _pokemonList.value = it
             }
@@ -1046,6 +1035,8 @@ class PokedexViewModel(
             }
         }
     }
+
+    private var lastFrameLogMs = 0L
 
     private fun logScannerTelemetry(msg: String) {
         try {
@@ -1500,8 +1491,12 @@ class PokedexViewModel(
                 _scannerTelemetry.value = telemetryStr
 
                 val logLine = "Frame: lead=$displayCandTitle(${"%.4f".format(effectiveLeaderVal)}), top1=$fusedTop1Label(${"%.4f".format(fusedTop1Val)}), top2=$fusedTop2Label(${"%.4f".format(fusedTop2Val)}), streak=$lockStreakFrames/$targetLockFrames"
-                android.util.Log.d("PokedexViewModel", logLine)
-                logScannerTelemetry(logLine)
+                val nowMs = android.os.SystemClock.elapsedRealtime()
+                if (nowMs - lastFrameLogMs >= 1000L) {
+                    lastFrameLogMs = nowMs
+                    android.util.Log.d("PokedexViewModel", logLine)
+                    logScannerTelemetry(logLine)
+                }
 
                 // 5. Consensus Locked: Reached targetLockFrames AND meets minimum confidence
                 val minConfidenceForLock = if (currentLeadRatio >= 2.00f) 0.20f else if (currentLeadRatio >= 1.50f) 0.24f else 0.28f

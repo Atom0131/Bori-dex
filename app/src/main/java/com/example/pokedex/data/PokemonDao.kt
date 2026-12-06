@@ -28,7 +28,7 @@ interface PokemonDao {
     @Query("SELECT * FROM pokemon WHERE id <= 1025 ORDER BY id ASC LIMIT 1")
     fun getFirstPokemon(): PokemonEntity?
 
-    @Query("SELECT * FROM pokemon WHERE evolvesTo LIKE '%' || :name || '%' LIMIT 1")
+    @Query("SELECT * FROM pokemon WHERE ',' || REPLACE(LOWER(evolvesTo), ' ', '') || ',' LIKE '%,' || REPLACE(LOWER(:name), ' ', '') || ',%' ORDER BY id ASC LIMIT 1")
     fun getPreEvolution(name: String): PokemonEntity?
 
     @Query("SELECT * FROM pokemon WHERE name IN (:names)")

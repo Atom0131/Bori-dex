@@ -108,17 +108,6 @@ fun CoverScreenContent(
         label = "cover_lens_alpha"
     )
 
-    val silhouetteMatrix = remember {
-        ColorMatrix(
-            floatArrayOf(
-                0f, 0f, 0f, 0f, 0f,
-                0f, 0f, 0f, 0f, 0f,
-                0f, 0f, 0f, 0f, 0f,
-                0f, 0f, 0f, 1f, 0f
-            )
-        )
-    }
-
     val coverMetadata = when (val state = uiState) {
         is PokedexState.Result -> {
             val cid = state.pokemon.getCanonicalId(pokemonList)
@@ -133,29 +122,9 @@ fun CoverScreenContent(
                 progressLabel = "$cid / 1025"
             )
         }
-        is PokedexState.Reveal -> {
-            val cid = state.pokemon.getCanonicalId(pokemonList)
-            val name = PokemonFormDetector.formatFormDisplayName(state.pokemon.name)
-            CoverMeta(
-                topTitle = if (state.isShiny) "SHINY $name!".uppercase() else "IT'S ${name.uppercase()}!",
-                topSubtitle = "MATCH CONFIRMED • #${cid.toString().padStart(3, '0')}",
-                bandColor = Color(0xFF00C8A0),
-                footerTitle = "Unlocked: #$cid $name",
-                footerSub = "Mystery Encounter • ${state.pokemon.type}",
-                progress = computeDexProgressFraction(cid),
-                progressLabel = "$cid / 1025"
-            )
-        }
-        is PokedexState.WhosThat -> {
-            CoverMeta(
-                topTitle = "WHO'S THAT POKÉMON?",
-                topSubtitle = "MYSTERY SILHOUETTE EDITION",
-                bandColor = Color(0xFFFFC107),
-                footerTitle = "Mystery Encounter Active",
-                footerSub = "Scanning visual signature...",
-                progress = 0.5f,
-                progressLabel = "???"
-            )
+        is PokedexState.Reveal, is PokedexState.WhosThat -> {
+            // Rendered full-bleed by WhosThatScene / RevealScene below; this metadata is unused.
+            CoverMeta("", "", Color(0xFFFFC107), "", "", 0f, "")
         }
         is PokedexState.Scanning -> {
             CoverMeta(
@@ -192,7 +161,30 @@ fun CoverScreenContent(
         }
     }
 
-    Box(
+    val sceneState = uiState
+    if (sceneState is PokedexState.WhosThat || sceneState is PokedexState.Reveal) {
+        // Same scene as the main display, full-bleed (no title plate / footer).
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .padding(if (isExternalCoverSurface) 6.dp else 4.dp)
+                .offset { burnInOffset }
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(1.5.dp, Color(0xFF880E14), RoundedCornerShape(14.dp))
+            ) {
+                when (sceneState) {
+                    is PokedexState.WhosThat -> WhosThatScene(state = sceneState, isCompact = isExternalCoverSurface)
+                    is PokedexState.Reveal -> RevealScene(state = sceneState, isCompact = isExternalCoverSurface)
+                    else -> Unit
+                }
+            }
+        }
+    } else Box(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
@@ -377,57 +369,7 @@ fun CoverScreenContent(
                             )
                         }
 
-                        is PokedexState.WhosThat -> {
-                            val spriteModel = getPokemonSpriteModel(state.pokemon, state.isShiny)
-                            Box(
-                                modifier = Modifier
-                                    .size(144.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF05080F))
-                                    .border(2.dp, Color(0xFFFFDE00), RoundedCornerShape(10.dp))
-                                    .padding(10.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (spriteModel != null) {
-                                    AsyncImage(
-                                        model = spriteModel,
-                                        contentDescription = "Who's That Pokémon Silhouette",
-                                        contentScale = ContentScale.Fit,
-                                        colorFilter = ColorFilter.colorMatrix(silhouetteMatrix),
-                                        modifier = Modifier.size(118.dp)
-                                    )
-                                } else {
-                                    Image(
-                                        bitmap = state.capturedImage.asImageBitmap(),
-                                        contentDescription = "Who's That Pokémon Silhouette",
-                                        contentScale = ContentScale.Fit,
-                                        colorFilter = ColorFilter.colorMatrix(silhouetteMatrix),
-                                        modifier = Modifier.size(118.dp)
-                                    )
-                                }
-                            }
-                        }
-
-                        is PokedexState.Reveal -> {
-                            val formTitle = PokemonFormDetector.formatFormDisplayName(state.pokemon.name)
-                            val spriteModel = getPokemonSpriteModel(state.pokemon, state.isShiny)
-                            Box(
-                                modifier = Modifier
-                                    .size(144.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFF05080F))
-                                    .border(2.dp, Color(0xFF00FFCC), RoundedCornerShape(10.dp))
-                                    .padding(10.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                AsyncImage(
-                                    model = spriteModel,
-                                    contentDescription = formTitle,
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier.size(118.dp)
-                                )
-                            }
-                        }
+                        is PokedexState.WhosThat, is PokedexState.Reveal -> Unit
 
                         is PokedexState.Scanning -> {
                             Box(

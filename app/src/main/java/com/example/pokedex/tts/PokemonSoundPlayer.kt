@@ -61,10 +61,21 @@ object PokemonSoundPlayer {
                     conn.readTimeout = 4000
                     conn.instanceFollowRedirects = true
                     if (conn.responseCode == HttpURLConnection.HTTP_OK) {
-                        conn.inputStream.use { input ->
-                            FileOutputStream(cryFile).use { output ->
-                                input.copyTo(output)
+                        // Download to a temp file and rename only when complete, so an
+                        // interrupted download is never cached as a corrupt cry.
+                        val tmpFile = File(criesDir, "$pokemonId.ogg.tmp")
+                        try {
+                            conn.inputStream.use { input ->
+                                FileOutputStream(tmpFile).use { output ->
+                                    input.copyTo(output)
+                                }
                             }
+                            if (cryFile.exists()) cryFile.delete()
+                            if (!tmpFile.renameTo(cryFile)) {
+                                Log.w(TAG, "Could not finalize cry file for #$pokemonId")
+                            }
+                        } finally {
+                            if (tmpFile.exists()) tmpFile.delete()
                         }
                         Log.d(TAG, "Downloaded cry for #$pokemonId (${cryFile.length()} bytes)")
                     } else {

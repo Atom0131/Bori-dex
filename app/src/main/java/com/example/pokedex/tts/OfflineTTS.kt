@@ -46,6 +46,11 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
 
     init {
         PokemonPronunciation.init(context)
+        // Remove WAVs left over from earlier sessions (interrupted playback, old versions).
+        try {
+            context.cacheDir.listFiles { f -> f.name.startsWith("DEXTER_FILE_") && f.name.endsWith(".wav") }
+                ?.forEach { it.delete() }
+        } catch (_: Exception) {}
         val googleEngine = "com.google.android.tts"
         tts = try {
             TextToSpeech(context, this, googleEngine)
@@ -72,6 +77,11 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
                             DexterAudioDsp.processWav(currentRawFile, currentProcessedFile)
                         } else {
                             false
+                        }
+
+                        if (dspSuccess && currentProcessedFile.exists() && currentProcessedFile.length() > 44) {
+                            // The raw WAV is no longer needed once the processed one exists.
+                            currentRawFile.delete()
                         }
 
                         val fileToPlay = if (dspSuccess && currentProcessedFile.exists() && currentProcessedFile.length() > 44) {
@@ -244,7 +254,7 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
         stop()
 
         if (!isInitialized) {
-            pendingText = formattedText
+            pendingText = text // raw text: speak() formats it when the engine is ready
             return
         }
 

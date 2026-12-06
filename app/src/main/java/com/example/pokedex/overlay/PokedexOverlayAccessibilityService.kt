@@ -421,6 +421,9 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
     private fun logOverlayTelemetry(message: String) {
         try {
             val file = java.io.File(applicationContext.filesDir, "scanner_telemetry.log")
+            if (file.length() > 2_000_000) {
+                file.renameTo(java.io.File(applicationContext.filesDir, "scanner_telemetry.old.log"))
+            }
             val ts = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
             file.appendText("[$ts] $message\n")
         } catch (_: Exception) {}
@@ -735,7 +738,7 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
 
         serviceScope.launch(Dispatchers.IO) {
             val dao = PokedexDatabase.getDatabase(applicationContext).pokemonDao()
-            val baseId = if (pokemon.id <= 1025) pokemon.id else pokemon.id
+            val baseId = pokemon.id
             val baseEntity = dao.getPokemonById(baseId) ?: pokemon
             val formNames = baseEntity.forms.split(",").map { it.trim() }.filter { it.isNotEmpty() }
             val forms = if (formNames.isNotEmpty()) {
