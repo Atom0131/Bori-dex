@@ -513,6 +513,7 @@ object PokemonGameGuideRepository {
         )
     }
 
+    @Synchronized
     private fun loadData(context: Context?): JSONObject? {
         if (cachedData != null) return cachedData
         return try {
@@ -525,6 +526,11 @@ object PokemonGameGuideRepository {
         } catch (_: Exception) {
             null
         }
+    }
+
+    /** Parses game_guides_index.json ahead of time. Call from a background thread. */
+    fun preload(context: Context) {
+        loadData(context)
     }
 
     fun setCachedDataForTesting(jsonText: String) {

@@ -65,10 +65,15 @@ fun ActiveScannerHud(
 ) {
     // 1. Dynamic Status Colors
     val reticleColor = when {
+        scanStatusText.contains("NO POK", ignoreCase = true) -> Color(0xFFFF5252) // Warning Coral Red
         scanStatusText.contains("LOCKED", ignoreCase = true) -> Color(0xFF00FF66) // Neon Green
         scanStatusText.contains("LOCKING", ignoreCase = true) -> Color(0xFFFF9900) // Vivid Orange
         scanStatusText.contains("ACQUIRING", ignoreCase = true) -> Color(0xFFFFCC00) // Amber Gold
         else -> Color(0xFF00FFCC) // Cyber Cyan
+    }
+
+    var isTightFov by remember {
+        mutableStateOf(com.example.pokedex.camera.PokedexImageAnalyzer.cropFraction < 0.65f)
     }
 
     val isLockingOn = scanStreak > 0
@@ -522,13 +527,27 @@ fun ActiveScannerHud(
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                Text(
-                    text = "FOV: 70% CROP",
-                    color = reticleColor.copy(alpha = 0.85f),
-                    fontSize = 8.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace
-                )
+                Surface(
+                    color = if (isTightFov) Color(0xFFFFCC00).copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(6.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (isTightFov) Color(0xFFFFCC00) else reticleColor.copy(alpha = 0.55f)
+                    ),
+                    modifier = Modifier.clickable {
+                        val next = com.example.pokedex.camera.PokedexImageAnalyzer.toggleZoomCrop()
+                        isTightFov = next < 0.65f
+                    }
+                ) {
+                    Text(
+                        text = if (isTightFov) "FOV: 2x CLOSE" else "FOV: 1x WIDE",
+                        color = if (isTightFov) Color(0xFFFFCC00) else reticleColor.copy(alpha = 0.90f),
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.Monospace,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                    )
+                }
             }
         }
 

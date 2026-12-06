@@ -172,6 +172,12 @@ object PokemonMapHabitatRepository {
         encountersJsonRoot = JSONObject(jsonString)
     }
 
+    /** Parses the 8.5 MB encounters JSON ahead of time. Call from a background thread. */
+    fun preload(context: Context) {
+        init(context)
+        loadEncountersJsonIfNeeded()
+    }
+
     fun getHabitatForPokemon(
         pokemonId: Int,
         pokemonName: String,

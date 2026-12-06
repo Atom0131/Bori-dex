@@ -26,6 +26,10 @@ import com.example.pokedex.data.PokemonRegion
 import com.example.pokedex.data.RegionMapEntry
 import com.example.pokedex.data.PokemonGameGuideRepository
 import com.example.pokedex.data.GuideQueryResult
+import com.example.pokedex.fold.ActiveCoverBackend
+import com.example.pokedex.fold.DualScreenSupportState
+import com.example.pokedex.fold.FoldPosture
+import com.example.pokedex.fold.FoldableDecisionHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
@@ -201,6 +205,123 @@ class PokedexViewModel(
     private val _autoReadDexEntry = MutableStateFlow(prefs.getBoolean("auto_read_dex_entry", true))
     val autoReadDexEntry: StateFlow<Boolean> = _autoReadDexEntry.asStateFlow()
 
+    // --- FOLDABLE POSTURE, COVER-WHILE-OPEN OPT-IN & DISPLAY PROBE ---
+    private val _isFoldableDevice = MutableStateFlow(false)
+    val isFoldableDevice: StateFlow<Boolean> = _isFoldableDevice.asStateFlow()
+
+    // Master opt-in for all Foldable/Cover UI & split features (strictly OFF by default on all devices)
+    private val _foldModeEnabled = MutableStateFlow(prefs.getBoolean("fold_mode_enabled", false))
+    val foldModeEnabled: StateFlow<Boolean> = _foldModeEnabled.asStateFlow()
+
+    private val _coverDualScreenOptIn = MutableStateFlow(prefs.getBoolean("cover_dual_screen_opt_in", false))
+    val coverDualScreenOptIn: StateFlow<Boolean> = _coverDualScreenOptIn.asStateFlow()
+
+    private val _innerSplitEnabled = MutableStateFlow(prefs.getBoolean("inner_split_enabled", false))
+    val innerSplitEnabled: StateFlow<Boolean> = _innerSplitEnabled.asStateFlow()
+
+    private val _foldPosture = MutableStateFlow(FoldPosture.COMPACT_CLOSED)
+    val foldPosture: StateFlow<FoldPosture> = _foldPosture.asStateFlow()
+
+    private val _dualScreenStatus = MutableStateFlow(DualScreenSupportState.UNSUPPORTED)
+    val dualScreenStatus: StateFlow<DualScreenSupportState> = _dualScreenStatus.asStateFlow()
+
+    private val _rearDisplayStatus = MutableStateFlow(DualScreenSupportState.UNSUPPORTED)
+    val rearDisplayStatus: StateFlow<DualScreenSupportState> = _rearDisplayStatus.asStateFlow()
+
+    private val _hasPresentationCandidate = MutableStateFlow(false)
+    val hasPresentationCandidate: StateFlow<Boolean> = _hasPresentationCandidate.asStateFlow()
+
+    private val _activeCoverBackend = MutableStateFlow(ActiveCoverBackend.NONE)
+    val activeCoverBackend: StateFlow<ActiveCoverBackend> = _activeCoverBackend.asStateFlow()
+
+    private val _hingeAngleDeg = MutableStateFlow<Float?>(null)
+    val hingeAngleDeg: StateFlow<Float?> = _hingeAngleDeg.asStateFlow()
+
+    private val _coverStatusMessage = MutableStateFlow<String?>(null)
+    val coverStatusMessage: StateFlow<String?> = _coverStatusMessage.asStateFlow()
+
+    private val _displayProbeReport = MutableStateFlow("Press 'RUN FOLD & DISPLAY PROBE' to inspect WindowArea & DisplayManager capabilities.")
+    val displayProbeReport: StateFlow<String> = _displayProbeReport.asStateFlow()
+
+    private var coverSessionLastInteractionMs: Long = 0L
+    private var coverTimeoutJob: Job? = null
+
+    fun setFoldModeEnabled(enabled: Boolean) {
+        _foldModeEnabled.value = enabled
+        prefs.edit().putBoolean("fold_mode_enabled", enabled).apply()
+        if (!enabled && _innerSplitEnabled.value) {
+            setInnerSplitEnabled(false)
+        }
+    }
+
+    fun setCoverDualScreenOptIn(enabled: Boolean) {
+        _coverDualScreenOptIn.value = enabled
+        prefs.edit().putBoolean("cover_dual_screen_opt_in", enabled).apply()
+    }
+
+    fun setInnerSplitEnabled(enabled: Boolean) {
+        _innerSplitEnabled.value = enabled
+        prefs.edit().putBoolean("inner_split_enabled", enabled).apply()
+    }
+
+    fun updateFoldableHardwareState(
+        isFoldableDevice: Boolean,
+        posture: FoldPosture,
+        dualScreenStatus: DualScreenSupportState,
+        rearDisplayStatus: DualScreenSupportState,
+        hasPresentationCandidate: Boolean,
+        activeBackend: ActiveCoverBackend,
+        hingeAngleDeg: Float?,
+        statusMessage: String?
+    ) {
+        _isFoldableDevice.value = isFoldableDevice
+        _foldPosture.value = posture
+        _dualScreenStatus.value = dualScreenStatus
+        _rearDisplayStatus.value = rearDisplayStatus
+        _hasPresentationCandidate.value = hasPresentationCandidate
+        _activeCoverBackend.value = activeBackend
+        _hingeAngleDeg.value = hingeAngleDeg
+        _coverStatusMessage.value = statusMessage
+
+        if (activeBackend != ActiveCoverBackend.NONE) {
+            if (coverSessionLastInteractionMs <= 0L) {
+                coverSessionLastInteractionMs = System.currentTimeMillis()
+            }
+        } else {
+            coverSessionLastInteractionMs = 0L
+            coverTimeoutJob?.cancel()
+            coverTimeoutJob = null
+        }
+    }
+
+    fun startCoverTimeoutMonitor(onTimedOut: () -> Unit) {
+        coverSessionLastInteractionMs = System.currentTimeMillis()
+        coverTimeoutJob?.cancel()
+        coverTimeoutJob = viewModelScope.launch {
+            while (isActive && _activeCoverBackend.value != ActiveCoverBackend.NONE) {
+                delay(15_000L)
+                if (FoldableDecisionHelper.isSessionTimedOut(
+                        lastInteractionMs = coverSessionLastInteractionMs,
+                        nowMs = System.currentTimeMillis()
+                    )
+                ) {
+                    onTimedOut()
+                    break
+                }
+            }
+        }
+    }
+
+    fun touchCoverSessionActivity() {
+        if (_activeCoverBackend.value != ActiveCoverBackend.NONE) {
+            coverSessionLastInteractionMs = System.currentTimeMillis()
+        }
+    }
+
+    fun updateDisplayProbeReport(report: String) {
+        _displayProbeReport.value = report
+    }
+
     // --- TRAINER TUTORIAL ONBOARDING & HELP ---
     private val _showTutorial = MutableStateFlow(!prefs.getBoolean("has_seen_tutorial", false))
     val showTutorial: StateFlow<Boolean> = _showTutorial.asStateFlow()
@@ -317,10 +438,18 @@ class PokedexViewModel(
         val q = if (rawQ.isBlank()) "help" else rawQ
 
         _isGuideSearching.value = true
-        val offlineResult = PokemonGameGuideRepository.queryGuide(q, ed, getApplication())
-        _guideResult.value = offlineResult
-        _isGuideSearching.value = false
+        guideQueryJob?.cancel()
+        guideQueryJob = viewModelScope.launch {
+            // Guide index is ~0.9 MB of JSON: parse/query off the UI thread.
+            val offlineResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                PokemonGameGuideRepository.queryGuide(q, ed, getApplication())
+            }
+            _guideResult.value = offlineResult
+            _isGuideSearching.value = false
+        }
     }
+
+    private var guideQueryJob: Job? = null
 
     fun readGuideAdvice(result: GuideQueryResult) {
         speakCustomText(result.spokenAdvice)
@@ -546,6 +675,16 @@ class PokedexViewModel(
 
         syncTtsSettings()
 
+        // Warm the large JSON caches in the background so the habitat map and guide never parse them on the UI thread.
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                com.example.pokedex.data.PokemonMapHabitatRepository.preload(getApplication())
+                PokemonGameGuideRepository.preload(getApplication())
+            } catch (e: Exception) {
+                android.util.Log.w("PokedexViewModel", "JSON preload failed: ${e.message}")
+            }
+        }
+
         val assetVersion = prefs.getInt("pokemon_data_asset_version", 0)
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val sampleBulbasaur = pokemonDao.getPokemonById(1)
@@ -690,7 +829,9 @@ class PokedexViewModel(
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val pokemon = pokemonDao.getPokemonByName(name)
             if (pokemon != null) {
-                selectPokemon(pokemon, evolvedFrom)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    selectPokemon(pokemon, evolvedFrom)
+                }
             }
         }
     }
@@ -703,6 +844,7 @@ class PokedexViewModel(
         autoSpeak: Boolean = true,
         recordHistory: Boolean = true
     ) {
+        touchCoverSessionActivity()
         consensusJob?.cancel()
         consensusJob = null
         scanningJob?.cancel()
@@ -806,7 +948,9 @@ class PokedexViewModel(
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val pokemon = pokemonDao.getPokemonById(id)
             if (pokemon != null) {
-                selectPokemon(pokemon)
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    selectPokemon(pokemon)
+                }
             }
         }
     }
@@ -825,7 +969,9 @@ class PokedexViewModel(
         val canonicalId = current.getCanonicalId(_pokemonList.value)
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val prev = pokemonDao.getPreviousPokemon(canonicalId) ?: pokemonDao.getLastPokemon()
-            if (prev != null) selectPokemon(prev, isBackNavigation = false)
+            if (prev != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                selectPokemon(prev, isBackNavigation = false)
+            }
         }
     }
 
@@ -834,7 +980,9 @@ class PokedexViewModel(
         val canonicalId = current.getCanonicalId(_pokemonList.value)
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val next = pokemonDao.getNextPokemon(canonicalId) ?: pokemonDao.getFirstPokemon()
-            if (next != null) selectPokemon(next, isBackNavigation = false)
+            if (next != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                selectPokemon(next, isBackNavigation = false)
+            }
         }
     }
 
@@ -853,13 +1001,15 @@ class PokedexViewModel(
     private var scanningJob: Job? = null
     private var consensusJob: Job? = null
     private var scanSettlingUntil = 0L
-    private var isAnalyzing = false
-    private var lockStreakCandidate = -1
-    private var lockStreakFrames = 0
-    private var sharpestBitmap: Bitmap? = null
-    private var highestStreakConfidence = 0f
+    // Shared between the camera thread, IO analysis jobs and the main thread.
+    private val isAnalyzing = java.util.concurrent.atomic.AtomicBoolean(false)
+    @Volatile private var lockStreakCandidate = -1
+    @Volatile private var lockStreakFrames = 0
+    @Volatile private var sharpestBitmap: Bitmap? = null
+    @Volatile private var highestStreakConfidence = 0f
 
     fun startScanning() {
+        touchCoverSessionActivity()
         consensusJob?.cancel()
         consensusJob = null
         scanningJob?.cancel()
@@ -1025,8 +1175,7 @@ class PokedexViewModel(
             return
         }
 
-        if (isAnalyzing) return
-        isAnalyzing = true
+        if (!isAnalyzing.compareAndSet(false, true)) return
 
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
@@ -1121,23 +1270,33 @@ class PokedexViewModel(
                     }
                 }
 
-                // Get top 2 fused candidates across the multi-frame window
-                var fusedTop1Idx = 0
-                var fusedTop1Val = -1f
+                val negIdx = TFLiteClassifier.findNegativeIndex(labels)
+
+                // Find best Pokémon candidates across multi-frame fused window (excluding `no_pokemon`)
+                val gate = TFLiteClassifier.evaluateDetectionGate(
+                    probs = fusedProbs,
+                    labels = labels,
+                    minConfidence = 0.16f,
+                    strongConfidenceBypass = 0.40f,
+                    minMargin = 0.03f,
+                    minRatio = 1.25f,
+                    maxNoPokemonProb = 0.28f,
+                    maxNoPokemonRatio = 0.85f
+                )
+
+                var fusedTop1Idx = gate.bestPokemonIndex.coerceAtLeast(0)
+                var fusedTop1Val = gate.bestPokemonProb
                 var fusedTop2Idx = 0
                 var fusedTop2Val = -1f
                 for (i in fusedProbs.indices) {
+                    if (i == fusedTop1Idx || i == negIdx || TFLiteClassifier.isNegativeLabel(labels.getOrNull(i))) continue
                     val p = fusedProbs[i]
-                    if (p > fusedTop1Val) {
-                        fusedTop2Val = fusedTop1Val
-                        fusedTop2Idx = fusedTop1Idx
-                        fusedTop1Val = p
-                        fusedTop1Idx = i
-                    } else if (p > fusedTop2Val) {
+                    if (p > fusedTop2Val) {
                         fusedTop2Val = p
                         fusedTop2Idx = i
                     }
                 }
+                fusedTop2Val = fusedTop2Val.coerceAtLeast(0f)
 
                 val fusedTop1Label = labels.getOrNull(fusedTop1Idx) ?: "UNKNOWN"
                 val fusedTop2Label = labels.getOrNull(fusedTop2Idx) ?: "UNKNOWN"
@@ -1145,18 +1304,13 @@ class PokedexViewModel(
                 val top2DisplayName = nameMatcher.extractName(fusedTop2Label)?.uppercase() ?: "--"
 
                 // 2. Multi-Tier Background & Ambient Clutter Rejection
-                // Scaled for 1025-class distribution (random is 0.098%).
-                val MIN_ACQUISITION_CONFIDENCE = 0.10f
-                val MIN_PEAK_MARGIN = 0.020f
-                val MIN_PEAK_RATIO = 1.20f
-
+                val MIN_ACQUISITION_CONFIDENCE = 0.16f
                 val leadMargin = fusedTop1Val - fusedTop2Val
                 val leadRatio = if (fusedTop2Val > 0f) fusedTop1Val / fusedTop2Val else 10f
-                val isRecognizedTarget = (fusedTop1Val >= MIN_ACQUISITION_CONFIDENCE && (leadMargin >= MIN_PEAK_MARGIN || leadRatio >= MIN_PEAK_RATIO)) ||
-                        (fusedTop1Val >= 0.08f && leadRatio >= 1.80f)
+                val isRecognizedTarget = gate.isPokemon
 
                 if (!isRecognizedTarget) {
-                    // Non-Pokémon object or target lost: decay streak rapidly by 3 frames per iteration
+                    // Non-Pokémon object, grass, or scenery: decay streak and surface NO POKÉMON FOUND
                     lockStreakFrames = maxOf(0, lockStreakFrames - 2)
                     if (lockStreakFrames == 0) {
                         lockStreakCandidate = -1
@@ -1164,17 +1318,26 @@ class PokedexViewModel(
                         _candidatePokemon.value = null
                         _scanProgress.value = 0f
                         _scanStreak.value = 0
-                        _scanStatusText.value = "SEARCHING FOR POKÉMON..."
+                        _scanStatusText.value = if (gate.rejectionReason == "NEGATIVE_CLASS" || fusedTop1Val >= 0.05f) {
+                            "NO POKÉMON FOUND"
+                        } else {
+                            "SEARCHING FOR POKÉMON..."
+                        }
                     } else {
                         _scanStreak.value = lockStreakFrames
                         _scanProgress.value = (lockStreakFrames.toFloat() / 20f).coerceIn(0f, 1f)
                     }
-                    val rejectionTelemetry = if (fusedTop1Val >= 0.05f) {
-                        "#1: $top1DisplayName (${(fusedTop1Val * 100).toInt()}%) | #2: $top2DisplayName (${(fusedTop2Val * 100).toInt()}%) [REJECTED]"
+                    val rejectionTelemetry = if (gate.rejectionReason == "NEGATIVE_CLASS") {
+                        "NO POKÉMON FOUND (${(gate.noPokemonProb * 100).toInt()}% bg)"
+                    } else if (fusedTop1Val >= 0.05f) {
+                        "NO POKÉMON FOUND • #1: $top1DisplayName (${(fusedTop1Val * 100).toInt()}%)"
                     } else {
                         "SEARCHING... (NO TARGET DETECTED)"
                     }
                     _scannerTelemetry.value = rejectionTelemetry
+                    if (gate.noPokemonProb >= 0.20f || fusedTop1Val >= 0.10f) {
+                        logScannerTelemetry("Frame REJECT (${gate.rejectionReason}): bg=${"%.3f".format(gate.noPokemonProb)}, top1=$fusedTop1Label(${"%.3f".format(fusedTop1Val)})")
+                    }
                     return@launch
                 }
 
@@ -1243,10 +1406,9 @@ class PokedexViewModel(
                     effectiveTargetConf >= 0.70f -> 14 // ~1.2s - lets CameraX auto-exposure and reticle settle
                     effectiveTargetConf >= 0.50f -> 18 // ~1.5s - gives user authentic "LOCKING IN 3.. 2.. 1.." countdown
                     effectiveTargetConf >= 0.30f -> 22 // ~1.8s
-                    effectiveTargetConf >= 0.18f && currentLeadRatio >= 1.35f -> 25 // ~2.1s
-                    effectiveTargetConf >= 0.12f && currentLeadRatio >= 1.50f -> 28 // ~2.4s
-                    effectiveTargetConf >= 0.08f && currentLeadRatio >= 2.00f -> 30 // ~2.6s
-                    else -> 999 // Advisory mode: never auto-locks on weak guesses, user can tap 1-Tap LOCK FAB
+                    effectiveTargetConf >= 0.22f && currentLeadRatio >= 1.45f -> 25 // ~2.1s
+                    effectiveTargetConf >= 0.20f && currentLeadRatio >= 1.80f -> 28 // ~2.4s
+                    else -> 999 // Advisory mode: never auto-locks on weak/grass guesses
                 }
 
                 val maxDisplayFrames = if (targetLockFrames <= 30) targetLockFrames else 999
@@ -1342,7 +1504,7 @@ class PokedexViewModel(
                 logScannerTelemetry(logLine)
 
                 // 5. Consensus Locked: Reached targetLockFrames AND meets minimum confidence
-                val minConfidenceForLock = if (currentLeadRatio >= 2.00f) 0.08f else if (currentLeadRatio >= 1.50f) 0.11f else 0.15f
+                val minConfidenceForLock = if (currentLeadRatio >= 2.00f) 0.20f else if (currentLeadRatio >= 1.50f) 0.24f else 0.28f
                 if (lockStreakFrames >= targetLockFrames && targetLockFrames <= 30 && highestStreakConfidence >= minConfidenceForLock && effectiveLeaderVal >= minConfidenceForLock) {
                     if (rawCandName?.lowercase() in GLARE_ATTRACTORS && highestStreakConfidence < 0.60f) {
                         return@launch
@@ -1356,7 +1518,7 @@ class PokedexViewModel(
             } catch (e: Exception) {
                 android.util.Log.e("PokedexViewModel", "Error in onImageAnalyzed", e)
             } finally {
-                isAnalyzing = false
+                isAnalyzing.set(false)
             }
         }
     }
@@ -1366,27 +1528,33 @@ class PokedexViewModel(
         tts.stop()
         _isSpeaking.value = false
 
-        // 1. Standard 100% 1:1 Center Crop for display & primary inference
-        val minDim = minOf(rawBitmap.width, rawBitmap.height).coerceAtLeast(1)
-        val cropX = (rawBitmap.width - minDim) / 2
-        val cropY = (rawBitmap.height - minDim) / 2
-        val bitmap = Bitmap.createBitmap(rawBitmap, cropX, cropY, minDim, minDim)
-
         _uiState.value = PokedexState.Scanning
         _scanStatusText.value = "ANALYZING IMAGE..."
 
         consensusJob?.cancel()
         consensusJob = viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
+                // 1. Standard 100% 1:1 Center Crop for display & primary inference (off the UI thread)
+                val minDim = minOf(rawBitmap.width, rawBitmap.height).coerceAtLeast(1)
+                val cropX = (rawBitmap.width - minDim) / 2
+                val cropY = (rawBitmap.height - minDim) / 2
+                val bitmap = Bitmap.createBitmap(rawBitmap, cropX, cropY, minDim, minDim)
+
                 val labels = classifier.getLabels()
                 val crops = mutableListOf<Bitmap>(bitmap)
 
-                // 2. Tighter 75% Center Crop (catches Pokémon inside phone screenshots, cards, or wider photos)
-                val innerDim = (minDim * 0.75f).toInt().coerceAtLeast(1)
-                if (innerDim < minDim) {
-                    val innerX = (rawBitmap.width - innerDim) / 2
-                    val innerY = (rawBitmap.height - innerDim) / 2
-                    crops.add(Bitmap.createBitmap(rawBitmap, innerX, innerY, innerDim, innerDim))
+                // 2. Tighter 75% & 50% Center Crops (catches small 16-bit/voxel followers, screenshots, cards)
+                val inner75 = (minDim * 0.75f).toInt().coerceAtLeast(32)
+                if (inner75 < minDim) {
+                    val ix = (rawBitmap.width - inner75) / 2
+                    val iy = (rawBitmap.height - inner75) / 2
+                    crops.add(Bitmap.createBitmap(rawBitmap, ix, iy, inner75, inner75))
+                }
+                val inner50 = (minDim * 0.50f).toInt().coerceAtLeast(32)
+                if (inner50 < inner75) {
+                    val ix = (rawBitmap.width - inner50) / 2
+                    val iy = (rawBitmap.height - inner50) / 2
+                    crops.add(Bitmap.createBitmap(rawBitmap, ix, iy, inner50, inner50))
                 }
 
                 // 3. Full-Image Square Letterbox Fit (preserves full silhouette on tall/wide photos)
@@ -1401,26 +1569,47 @@ class PokedexViewModel(
                     crops.add(fitted)
                 }
 
-                // Fuse multi-crop probabilities weighted by each crop's peak confidence
-                val fusedProbs = FloatArray(labels.size)
-                var totalWeight = 0f
+                // Evaluate per-crop distributions; ignore grass-dominated outer crops if a tight crop spots a Pokémon
+                val perCropResults = mutableListOf<Pair<FloatArray, TFLiteClassifier.Companion.DetectionGateResult>>()
                 for (cropBmp in crops) {
                     val cropProbs = classifier.getProbabilities(cropBmp)
-                    var cropMaxIdx = 0
-                    var cropMaxVal = -1f
-                    for (i in cropProbs.indices) {
-                        if (cropProbs[i] > cropMaxVal) {
-                            cropMaxVal = cropProbs[i]
-                            cropMaxIdx = i
+                    val rawGate = TFLiteClassifier.evaluateDetectionGate(
+                        probs = cropProbs,
+                        labels = labels,
+                        minConfidence = 0.16f,
+                        strongConfidenceBypass = 0.36f,
+                        minMargin = 0.025f,
+                        minRatio = 1.25f,
+                        maxNoPokemonProb = 0.35f,
+                        maxNoPokemonRatio = 0.90f
+                    )
+                    val topSpIdx = rawGate.bestPokemonIndex
+                    if (topSpIdx in cropProbs.indices) {
+                        val rawSpName = labels.getOrNull(topSpIdx)?.let { nameMatcher.extractName(it)?.lowercase() }
+                        if (rawSpName in GLARE_ATTRACTORS && cropProbs[topSpIdx] < 0.60f) {
+                            cropProbs[topSpIdx] *= 0.25f
                         }
                     }
-                    val rawCropLabel = labels.getOrNull(cropMaxIdx)
-                    val rawCropName = rawCropLabel?.let { nameMatcher.extractName(it)?.lowercase() }
-                    if (rawCropName in GLARE_ATTRACTORS && cropMaxVal < 0.60f) {
-                        cropProbs[cropMaxIdx] *= 0.25f
-                        cropMaxVal = cropProbs.maxOrNull() ?: 0.01f
-                    }
-                    val w = cropMaxVal.coerceAtLeast(0.05f)
+                    val postGate = TFLiteClassifier.evaluateDetectionGate(
+                        probs = cropProbs,
+                        labels = labels,
+                        minConfidence = 0.16f,
+                        strongConfidenceBypass = 0.36f,
+                        minMargin = 0.025f,
+                        minRatio = 1.25f,
+                        maxNoPokemonProb = 0.35f,
+                        maxNoPokemonRatio = 0.90f
+                    )
+                    perCropResults.add(cropProbs to postGate)
+                }
+
+                val validCrops = perCropResults.filter { (_, g) -> g.isPokemon }
+                val activeCrops = if (validCrops.isNotEmpty()) validCrops else perCropResults
+
+                val fusedProbs = FloatArray(labels.size)
+                var totalWeight = 0f
+                for ((cropProbs, gate) in activeCrops) {
+                    val w = if (gate.isPokemon) gate.bestPokemonProb.coerceAtLeast(0.10f) else 0.10f
                     totalWeight += w
                     for (i in cropProbs.indices) {
                         fusedProbs[i] += cropProbs[i] * w
@@ -1432,15 +1621,41 @@ class PokedexViewModel(
                     }
                 }
 
-                val topCandidates = fusedProbs.withIndex().sortedByDescending { it.value }.take(5)
+                val finalGate = TFLiteClassifier.evaluateDetectionGate(
+                    probs = fusedProbs,
+                    labels = labels,
+                    minConfidence = 0.20f,
+                    strongConfidenceBypass = 0.40f,
+                    minMargin = 0.03f,
+                    minRatio = 1.25f,
+                    maxNoPokemonProb = 0.32f,
+                    maxNoPokemonRatio = 0.85f
+                )
+
+                val negIdx = TFLiteClassifier.findNegativeIndex(labels)
+                val topCandidates = fusedProbs.withIndex()
+                    .filter { it.index != negIdx && !TFLiteClassifier.isNegativeLabel(labels.getOrNull(it.index)) }
+                    .sortedByDescending { it.value }
+                    .take(5)
                 var logStr = "Gallery Multi-Crop Top 3: "
                 for (p in topCandidates.take(3)) {
                     logStr += "${labels.getOrNull(p.index)} (${"%.4f".format(p.value)}), "
                 }
+                logStr += "| bg=${"%.3f".format(finalGate.noPokemonProb)} validCrops=${validCrops.size}/${perCropResults.size}"
                 android.util.Log.d("PokedexViewModel", logStr)
                 logScannerTelemetry(logStr)
 
-                // Always pass through: resolve the top matched Pokémon from the ranked candidates
+                if (!finalGate.isPokemon && validCrops.none { (_, g) -> g.bestPokemonProb >= 0.30f }) {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        _scanStatusText.value = "NO POKÉMON FOUND"
+                        tts.stop()
+                        _isSpeaking.value = false
+                        tts.speak("No Pokémon found.")
+                        _uiState.value = PokedexState.Error("NO POKÉMON FOUND")
+                    }
+                    return@launch
+                }
+
                 var basePokemon: PokemonEntity? = null
                 for (cand in topCandidates) {
                     val label = labels.getOrNull(cand.index) ?: continue
@@ -1449,9 +1664,6 @@ class PokedexViewModel(
                         ?: pokemonDao.getPokemonByName(label.lowercase().trim())
                         ?: pokemonDao.getPokemonByName(extracted.substringBefore("-"))
                     if (basePokemon != null) break
-                }
-                if (basePokemon == null) {
-                    basePokemon = _pokemonList.value.firstOrNull() ?: pokemonDao.getFirstPokemon() ?: pokemonDao.getPokemonById(1)
                 }
 
                 if (basePokemon != null) {
@@ -1470,44 +1682,46 @@ class PokedexViewModel(
                     val isShiny = disambiguation.isShiny
                     val formTitle = PokemonFormDetector.formatFormDisplayName(pokemon.name)
 
-                    tts.stop()
-                    _isSpeaking.value = false
+                    // Audio players, TTS and selection must run on the main thread.
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        tts.stop()
+                        _isSpeaking.value = false
 
-                    preloadPokemonSprite(pokemon, isShiny)
+                        preloadPokemonSprite(pokemon, isShiny)
 
-                    if (_playFanfare.value) {
-                        _uiState.value = PokedexState.WhosThat(bitmap, pokemon = pokemon, isShiny = isShiny)
-                        PokemonSoundPlayer.playWhosThatPokemon(getApplication())
-                        delay(WHOS_THAT_FANFARE_DELAY_MS)
+                        if (_playFanfare.value) {
+                            _uiState.value = PokedexState.WhosThat(bitmap, pokemon = pokemon, isShiny = isShiny)
+                            PokemonSoundPlayer.playWhosThatPokemon(getApplication())
+                            delay(WHOS_THAT_FANFARE_DELAY_MS)
+                        }
+
+                        if (!isActive) return@withContext
+
+                        if (_playCryOnReveal.value) {
+                            PokemonSoundPlayer.playPokemonCry(getApplication(), pokemon.id)
+                        }
+
+                        if (_playVoiceReveal.value) {
+                            _uiState.value = PokedexState.Reveal(pokemon, bitmap, isShiny = isShiny)
+                            val announcement = if (isShiny) "It's a Shiny $formTitle!" else "It's $formTitle!"
+                            tts.speak(announcement)
+                            delay(REVEAL_HOLD_DELAY_MS)
+                        }
+
+                        if (!isActive) return@withContext
+
+                        selectPokemon(pokemon, isShiny = isShiny)
                     }
-
-                    if (!isActive) return@launch
-
-                    if (_playCryOnReveal.value) {
-                        PokemonSoundPlayer.playPokemonCry(getApplication(), pokemon.id)
-                    }
-
-                    if (_playVoiceReveal.value) {
-                        _uiState.value = PokedexState.Reveal(pokemon, bitmap, isShiny = isShiny)
-                        val announcement = if (isShiny) "It's a Shiny $formTitle!" else "It's $formTitle!"
-                        tts.speak(announcement)
-                        delay(REVEAL_HOLD_DELAY_MS)
-                    }
-
-                    if (!isActive) return@launch
-
-                    selectPokemon(pokemon, isShiny = isShiny)
                     return@launch
                 }
 
-                _uiState.value = PokedexState.Idle
+                _scanStatusText.value = "NO POKÉMON FOUND"
+                _uiState.value = PokedexState.Error("NO POKÉMON FOUND")
             } catch (e: Exception) {
                 android.util.Log.e("PokedexViewModel", "Error analyzing gallery image", e)
-                val fallback = _pokemonList.value.firstOrNull()
-                if (fallback != null && isActive) {
-                    selectPokemon(fallback)
-                } else if (isActive) {
-                    _uiState.value = PokedexState.Idle
+                if (isActive) {
+                    _scanStatusText.value = "NO POKÉMON FOUND"
+                    _uiState.value = PokedexState.Error("NO POKÉMON FOUND")
                 }
             }
         }
@@ -1530,7 +1744,7 @@ class PokedexViewModel(
         lockStreakFrames = 0
         highestStreakConfidence = 0f
         sharpestBitmap = null
-        isAnalyzing = false
+        // isAnalyzing is cleared by the in-flight analysis job's finally block; forcing it here allowed two concurrent analyses.
 
         _scanStreak.value = 0
         _scanProgress.value = 0f

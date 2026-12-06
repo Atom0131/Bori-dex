@@ -47,12 +47,15 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +68,10 @@ import coil.compose.AsyncImage
 import com.example.pokedex.camera.CameraXController
 import com.example.pokedex.camera.PokemonFormDetector
 import com.example.pokedex.data.*
+import com.example.pokedex.fold.ActiveCoverBackend
+import com.example.pokedex.fold.DualScreenSupportState
+import com.example.pokedex.fold.FoldPosture
+import com.example.pokedex.fold.FoldableDecisionHelper
 import com.example.pokedex.tts.VoiceProfile
 import com.example.pokedex.viewmodel.PokedexState
 import com.example.pokedex.viewmodel.PokedexViewModel
@@ -2532,10 +2539,20 @@ fun PokedexHeader(
     viewModel: PokedexViewModel,
     onOpenSettings: () -> Unit,
     onGalleryClick: () -> Unit,
+    onQuickToggleCoverMode: () -> Unit = {},
     isCompact: Boolean = false
 ) {
 
     val isSpeaking by viewModel.isSpeaking.collectAsState()
+    val isFoldableDevice by viewModel.isFoldableDevice.collectAsState()
+    val foldModeEnabled by viewModel.foldModeEnabled.collectAsState()
+    val activeCoverBackend by viewModel.activeCoverBackend.collectAsState()
+    val showCoverQuickToggle = FoldableDecisionHelper.isCoverQuickToggleVisible(isFoldableDevice, isCompact)
+    val isCoverQuickToggleActive = FoldableDecisionHelper.isCoverQuickToggleActive(
+        isFoldableDevice = isFoldableDevice,
+        foldModeEnabled = foldModeEnabled,
+        activeBackend = activeCoverBackend
+    )
 
     
 
@@ -2630,6 +2647,33 @@ fun PokedexHeader(
         // Strategy Guide Button
         val headerContext = LocalContext.current
         var showOverlaySetupDialog by remember { mutableStateOf(false) }
+
+        if (showCoverQuickToggle) {
+            Button(
+                onClick = onQuickToggleCoverMode,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isCoverQuickToggleActive) Color(0xFF00FFCC) else Color(0xFF1E2836)
+                ),
+                shape = RoundedCornerShape(8.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier
+                    .height(36.dp)
+                    .border(
+                        width = 1.dp,
+                        color = if (isCoverQuickToggleActive) Color(0xFF00FFCC) else Color(0xFF00FFCC).copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(8.dp)
+                    )
+            ) {
+                Icon(
+                    painter = painterResource(id = com.example.pokedex.R.drawable.ic_cover_display),
+                    contentDescription = "Toggle Cover & Book Mode",
+                    tint = if (isCoverQuickToggleActive) Color.Black else Color(0xFF00FFCC),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(6.dp))
+        }
 
         Button(
             onClick = {
@@ -5276,7 +5320,13 @@ enum class VoiceCategory(val displayName: String) {
 
 @Composable
 
-fun SettingsDialog(viewModel: PokedexViewModel, onDismiss: () -> Unit) {
+fun SettingsDialog(
+    viewModel: PokedexViewModel,
+    onDismiss: () -> Unit,
+    onCloseCoverSession: () -> Unit = {},
+    onStartRearDisplayTransfer: () -> Unit = {},
+    onRunDisplayProbe: () -> Unit = {}
+) {
 
     val currentProfile by viewModel.voiceProfile.collectAsState()
 
@@ -5330,9 +5380,14 @@ fun SettingsDialog(viewModel: PokedexViewModel, onDismiss: () -> Unit) {
 
 
 
+    val isFoldableDevice by viewModel.isFoldableDevice.collectAsState()
     var selectedTab by remember { mutableIntStateOf(0) }
-
-    val tabs = listOf("VOICE", "SOUND & SCAN", "GAME VERSION")
+    val tabs = if (isFoldableDevice) {
+        listOf("VOICE", "SOUND & SCAN", "GAME VERSION", "FOLD & COVER")
+    } else {
+        listOf("VOICE", "SOUND & SCAN", "GAME VERSION")
+    }
+    if (selectedTab >= tabs.size) selectedTab = 0
 
 
 
@@ -5444,9 +5499,11 @@ fun SettingsDialog(viewModel: PokedexViewModel, onDismiss: () -> Unit) {
 
                                 fontWeight = FontWeight.Bold,
 
-                                fontSize = 11.sp,
+                                fontSize = 9.5.sp,
 
-                                maxLines = 1
+                                maxLines = 1,
+
+                                overflow = TextOverflow.Ellipsis
 
                             )
 
@@ -6394,6 +6451,238 @@ fun SettingsDialog(viewModel: PokedexViewModel, onDismiss: () -> Unit) {
 
                         }
 
+                        3 -> {
+                            // TAB 3: FOLDABLE COVER SCREEN & HARDWARE PROBE (visible on fold devices; OFF by default)
+                            val foldModeEnabled by viewModel.foldModeEnabled.collectAsState()
+                            val coverOptIn by viewModel.coverDualScreenOptIn.collectAsState()
+                            val innerSplitEnabled by viewModel.innerSplitEnabled.collectAsState()
+                            val foldPosture by viewModel.foldPosture.collectAsState()
+                            val dualScreenStatus by viewModel.dualScreenStatus.collectAsState()
+                            val rearDisplayStatus by viewModel.rearDisplayStatus.collectAsState()
+                            val hasPresCandidate by viewModel.hasPresentationCandidate.collectAsState()
+                            val activeBackend by viewModel.activeCoverBackend.collectAsState()
+                            val hingeAngleDeg by viewModel.hingeAngleDeg.collectAsState()
+                            val probeReport by viewModel.displayProbeReport.collectAsState()
+                            val clipboardManager = LocalClipboardManager.current
+                            val canEnableCover = FoldableDecisionHelper.canEnableCoverWhileOpenToggle(
+                                dualScreenStatus = dualScreenStatus,
+                                hasRearOrPresentationCandidate = hasPresCandidate
+                            )
+                            val coverToggleEnabled = foldModeEnabled && canEnableCover
+
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Text("FOLDABLE & COVER DISPLAY", color = Color(0xFF00FFCC), fontSize = 11.5.sp, fontWeight = FontWeight.Black)
+
+                                // Master Opt-In Toggle (Strictly OFF by default)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            val next = !foldModeEnabled
+                                            viewModel.setFoldModeEnabled(next)
+                                            if (!next && activeBackend != ActiveCoverBackend.NONE) {
+                                                onCloseCoverSession()
+                                            }
+                                        },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                        Text(
+                                            text = "Foldable Cover & Book Mode (Opt-In)",
+                                            color = Color.White,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = "Off by default. Turn on to enable outer cover controls, Book Spread badge, and Front + Entry split.",
+                                            color = Color.Gray,
+                                            fontSize = 10.sp,
+                                            lineHeight = 13.sp
+                                        )
+                                    }
+                                    Switch(
+                                        checked = foldModeEnabled,
+                                        onCheckedChange = { enabled ->
+                                            viewModel.setFoldModeEnabled(enabled)
+                                            if (!enabled && activeBackend != ActiveCoverBackend.NONE) {
+                                                onCloseCoverSession()
+                                            }
+                                        },
+                                        colors = SwitchDefaults.colors(
+                                            checkedThumbColor = Color(0xFF00FFCC),
+                                            checkedTrackColor = Color(0xFF005544)
+                                        )
+                                    )
+                                }
+
+                                // Live hardware posture & capability summary
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color(0xFF141822), RoundedCornerShape(8.dp))
+                                        .border(1.dp, Color(0xFF2D3748), RoundedCornerShape(8.dp))
+                                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                                ) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            text = "Posture: ${foldPosture.label}" + (hingeAngleDeg?.let { " (${it.toInt()}°)" } ?: ""),
+                                            color = Color.White,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = "Dual-Screen API: ${dualScreenStatus.label}  |  Rear Transfer: ${rearDisplayStatus.label}",
+                                            color = if (canEnableCover) Color(0xFF00FFCC) else Color(0xFFFFB74D),
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+
+                                // Opt-in Cover Screen While Open Toggle (Default OFF)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(enabled = coverToggleEnabled) {
+                                            val next = !coverOptIn
+                                            viewModel.setCoverDualScreenOptIn(next)
+                                            if (!next && activeBackend != ActiveCoverBackend.NONE) {
+                                                onCloseCoverSession()
+                                            }
+                                        },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                        Text(
+                                            text = "Cover Screen While Open (Experimental)",
+                                            color = if (coverToggleEnabled) Color.White else Color.Gray,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = if (!foldModeEnabled) {
+                                                "Turn on Foldable Cover & Book Mode above to unlock cover screen projection."
+                                            } else if (canEnableCover) {
+                                                "Shows read-only Pokédex front & silhouette on the outer cover for someone facing you."
+                                            } else {
+                                                "Your phone does not expose dual-screen mode (${dualScreenStatus.label}). Using Front + Entry (Inner Screen) instead."
+                                            },
+                                            color = Color.Gray,
+                                            fontSize = 10.sp,
+                                            lineHeight = 13.sp
+                                        )
+                                    }
+                                    Switch(
+                                        checked = coverOptIn && coverToggleEnabled,
+                                        enabled = coverToggleEnabled,
+                                        onCheckedChange = { enabled ->
+                                            viewModel.setCoverDualScreenOptIn(enabled)
+                                            if (!enabled && activeBackend != ActiveCoverBackend.NONE) {
+                                                onCloseCoverSession()
+                                            }
+                                        },
+                                        colors = SwitchDefaults.colors(
+                                            checkedThumbColor = Color(0xFF00FFCC),
+                                            checkedTrackColor = Color(0xFF005544)
+                                        )
+                                    )
+                                }
+
+                                Text(
+                                    text = "Battery & OLED notice: Dual-panel mode consumes roughly 2x display power. Cover sessions use a dark OLED canvas, subtle pixel shift, and a 5-minute timeout.",
+                                    color = Color(0xFF94A3B8),
+                                    fontSize = 9.5.sp,
+                                    lineHeight = 13.sp
+                                )
+
+                                // Inner-Screen Split Toggle
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(enabled = foldModeEnabled) { viewModel.setInnerSplitEnabled(!innerSplitEnabled) },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                        Text(
+                                            text = "Front + Entry (Inner Screen)",
+                                            color = if (foldModeEnabled) Color.White else Color.Gray,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text("Shows Pokédex Front / silhouette alongside Entry on the unfolded display", color = Color.Gray, fontSize = 10.sp)
+                                    }
+                                    Switch(
+                                        checked = innerSplitEnabled && foldModeEnabled,
+                                        enabled = foldModeEnabled,
+                                        onCheckedChange = { viewModel.setInnerSplitEnabled(it) },
+                                        colors = SwitchDefaults.colors(checkedThumbColor = Color(0xFF00FFCC), checkedTrackColor = Color(0xFF005544))
+                                    )
+                                }
+
+                                // Phase 2 Hardware Probe Controls
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Button(
+                                        onClick = { onRunDisplayProbe() },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00FFCC)),
+                                        shape = RoundedCornerShape(6.dp),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                        modifier = Modifier.weight(1f).height(30.dp)
+                                    ) {
+                                        Text("RUN FOLD & DISPLAY PROBE", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 10.sp)
+                                    }
+                                    Button(
+                                        onClick = { clipboardManager.setText(AnnotatedString(probeReport)) },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2C2C2C)),
+                                        shape = RoundedCornerShape(6.dp),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                        modifier = Modifier.height(30.dp)
+                                    ) {
+                                        Text("COPY", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    }
+                                }
+
+                                // Optional Rear Display Transfer Mode
+                                if (foldModeEnabled && rearDisplayStatus == DualScreenSupportState.AVAILABLE) {
+                                    Button(
+                                        onClick = { onStartRearDisplayTransfer() },
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF283593)),
+                                        shape = RoundedCornerShape(6.dp),
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                                        modifier = Modifier.fillMaxWidth().height(30.dp)
+                                    ) {
+                                        Text("COVER-ONLY (REAR MODE — INNER TURNS OFF)", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                                    }
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Color.Black, RoundedCornerShape(6.dp))
+                                        .border(1.dp, Color(0xFF2D3748), RoundedCornerShape(6.dp))
+                                        .padding(8.dp)
+                                ) {
+                                    Text(
+                                        text = probeReport,
+                                        color = Color(0xFF94A3B8),
+                                        fontSize = 9.sp,
+                                        lineHeight = 12.sp,
+                                        fontFamily = FontFamily.Monospace
+                                    )
+                                }
+                            }
+                        }
+
                     }
 
                 }
@@ -6477,10 +6766,28 @@ fun SettingsDialog(viewModel: PokedexViewModel, onDismiss: () -> Unit) {
 
 
 @Composable
-fun PokedexScreen(viewModel: PokedexViewModel) {
+fun PokedexScreen(
+    viewModel: PokedexViewModel,
+    onQuickToggleCoverMode: () -> Unit = {},
+    onToggleCoverSession: () -> Unit = {},
+    onCloseCoverSession: () -> Unit = {},
+    onStartRearDisplayTransfer: () -> Unit = {},
+    onRunDisplayProbe: () -> Unit = {}
+) {
     val uiState by viewModel.uiState.collectAsState()
     val filteredPokemonList by viewModel.filteredPokemonList.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
+    val isFoldableDevice by viewModel.isFoldableDevice.collectAsState()
+    val foldModeEnabled by viewModel.foldModeEnabled.collectAsState()
+    val foldPosture by viewModel.foldPosture.collectAsState()
+    val hingeAngleDeg by viewModel.hingeAngleDeg.collectAsState()
+    val coverOptIn by viewModel.coverDualScreenOptIn.collectAsState()
+    val innerSplitEnabled by viewModel.innerSplitEnabled.collectAsState()
+    val dualScreenStatus by viewModel.dualScreenStatus.collectAsState()
+    val rearDisplayStatus by viewModel.rearDisplayStatus.collectAsState()
+    val hasPresCandidate by viewModel.hasPresentationCandidate.collectAsState()
+    val activeCoverBackend by viewModel.activeCoverBackend.collectAsState()
+    val coverStatusMessage by viewModel.coverStatusMessage.collectAsState()
     var showSettings by remember { mutableStateOf(false) }
 
     val initialListIndex = remember { viewModel.getSavedListIndex() }
@@ -6562,23 +6869,58 @@ fun PokedexScreen(viewModel: PokedexViewModel) {
     }
 
     val context = LocalContext.current
+    val galleryScope = androidx.compose.runtime.rememberCoroutineScope()
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
-            try {
-                val softwareBitmap = if (Build.VERSION.SDK_INT >= 28) {
-                    val source = ImageDecoder.createSource(context.contentResolver, uri)
-                    ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
-                        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                        decoder.isMutableRequired = true
+            // Decode off the UI thread and cap the longest side at 1024 px: full-res camera photos
+            // (12-50 MP) otherwise need 48-200 MB and can crash with OutOfMemoryError.
+            galleryScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                val maxSide = 1024
+                try {
+                    val softwareBitmap = if (Build.VERSION.SDK_INT >= 28) {
+                        val source = ImageDecoder.createSource(context.contentResolver, uri)
+                        ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                            decoder.isMutableRequired = true
+                            val w = info.size.width
+                            val h = info.size.height
+                            val longest = maxOf(w, h)
+                            if (longest > maxSide) {
+                                val scale = maxSide.toFloat() / longest
+                                decoder.setTargetSize(
+                                    (w * scale).toInt().coerceAtLeast(1),
+                                    (h * scale).toInt().coerceAtLeast(1)
+                                )
+                            }
+                        }
+                    } else {
+                        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        context.contentResolver.openInputStream(uri)?.use {
+                            android.graphics.BitmapFactory.decodeStream(it, null, bounds)
+                        }
+                        var sample = 1
+                        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) {
+                            sample *= 2
+                        }
+                        val opts = android.graphics.BitmapFactory.Options().apply {
+                            inSampleSize = sample
+                            inPreferredConfig = Bitmap.Config.ARGB_8888
+                            inMutable = true
+                        }
+                        context.contentResolver.openInputStream(uri)?.use {
+                            android.graphics.BitmapFactory.decodeStream(it, null, opts)
+                        }
                     }
-                } else {
-                    @Suppress("DEPRECATION")
-                    val bmp = MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
-                    bmp.copy(Bitmap.Config.ARGB_8888, true)
+                    if (softwareBitmap != null) {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                            viewModel.analyzeGalleryImage(softwareBitmap)
+                        }
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("PokedexScreen", "Error loading gallery image", e)
+                } catch (e: OutOfMemoryError) {
+                    android.util.Log.e("PokedexScreen", "Gallery image too large to decode", e)
                 }
-                viewModel.analyzeGalleryImage(softwareBitmap)
-            } catch (e: Exception) {
-                android.util.Log.e("PokedexScreen", "Error loading gallery image", e)
             }
         }
     }
@@ -6590,7 +6932,13 @@ fun PokedexScreen(viewModel: PokedexViewModel) {
     }
 
     if (showSettings) {
-        SettingsDialog(viewModel = viewModel, onDismiss = { showSettings = false })
+        SettingsDialog(
+            viewModel = viewModel,
+            onDismiss = { showSettings = false },
+            onCloseCoverSession = onCloseCoverSession,
+            onStartRearDisplayTransfer = onStartRearDisplayTransfer,
+            onRunDisplayProbe = onRunDisplayProbe
+        )
     }
 
     val isGuideModalOpen by viewModel.isGuideModalOpen.collectAsState()
@@ -6612,6 +6960,12 @@ fun PokedexScreen(viewModel: PokedexViewModel) {
             .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
         val isWide = maxWidth > 600.dp
+        val isFoldFeatureActive = isFoldableDevice && foldModeEnabled
+        val canUseExternalCover = FoldableDecisionHelper.canEnableCoverWhileOpenToggle(
+            dualScreenStatus = dualScreenStatus,
+            hasRearOrPresentationCandidate = hasPresCandidate
+        )
+        val isCoverSessionLive = isFoldFeatureActive && activeCoverBackend != ActiveCoverBackend.NONE
 
         LaunchedEffect(isWide, filteredPokemonList) {
             if (isWide && filteredPokemonList.isNotEmpty() && uiState is PokedexState.Idle) {
@@ -6629,72 +6983,230 @@ fun PokedexScreen(viewModel: PokedexViewModel) {
                     viewModel = viewModel,
                     onOpenSettings = { showSettings = true },
                     onGalleryClick = launchGallery,
+                    onQuickToggleCoverMode = onQuickToggleCoverMode,
                     isCompact = false
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
+                // Compact Foldable / Cover Display Control Bar (only when foldable device & opted in)
+                if (isFoldFeatureActive) {
                 Row(
                     modifier = Modifier
-                        .weight(1f)
                         .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color(0xFF141822))
+                        .border(1.dp, Color(0xFF2D3748), RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        PokedexDisplay(
-                            uiState = uiState,
-                            pokemonList = filteredPokemonList,
-                            searchQuery = searchQuery,
-                            viewModel = viewModel,
-                            onGalleryClick = launchGallery,
-                            isListOnly = true,
-                            listState = listState,
-                            isCompact = false,
-                            listAlpha = listAlpha.value,
-                            modifier = Modifier.fillMaxSize()
+                        Text(
+                            text = FoldableDecisionHelper.formatPostureBadgeLabel(foldPosture, hingeAngleDeg),
+                            color = Color(0xFF00FFCC),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Black,
+                            modifier = Modifier
+                                .background(Color(0xFF0A2E2A), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        val barStatus = when {
+                            isCoverSessionLive -> "Showing on the cover screen — for the person facing you."
+                            !coverStatusMessage.isNullOrBlank() -> coverStatusMessage!!
+                            innerSplitEnabled -> "Front + Entry (Inner Screen) active."
+                            else -> "Cover while open: ${if (canUseExternalCover) "Ready (opt-in)" else dualScreenStatus.label}"
+                        }
+                        Text(
+                            text = barStatus,
+                            color = if (isCoverSessionLive) Color(0xFF00FFCC) else Color(0xFFCBD5E1),
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
-                    PokedexFoldHinge(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .padding(horizontal = 4.dp)
-                    )
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        if (uiState is PokedexState.Idle) {
+                        if (canUseExternalCover && coverOptIn) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(Color.Black, shape = RoundedCornerShape(8.dp)),
-                                contentAlignment = Alignment.Center
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (isCoverSessionLive) Color(0xFFD32F2F) else Color(0xFF00FFCC))
+                                    .clickable { onToggleCoverSession() }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Text(
-                                    "SELECT A POKÉMON OR TAP THE BLUE SCANNER LENS.",
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(16.dp)
+                                    text = if (isCoverSessionLive) "STOP COVER" else "📺 SHOW ON COVER",
+                                    color = if (isCoverSessionLive) Color.White else Color.Black,
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Black
                                 )
                             }
                         } else {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (innerSplitEnabled) Color(0xFF00FFCC) else Color(0xFF263238))
+                                    .border(1.dp, Color(0xFF00FFCC).copy(alpha = 0.6f), RoundedCornerShape(6.dp))
+                                    .clickable {
+                                        if (!innerSplitEnabled && coverOptIn) {
+                                            onToggleCoverSession()
+                                        } else {
+                                            viewModel.setInnerSplitEnabled(!innerSplitEnabled)
+                                        }
+                                    }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = if (innerSplitEnabled) "◀ INDEX LIST" else "📱 FRONT + ENTRY",
+                                    color = if (innerSplitEnabled) Color.Black else Color(0xFF00FFCC),
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Black
+                                )
+                            }
+                        }
+
+                        if (rearDisplayStatus == DualScreenSupportState.AVAILABLE) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(Color(0xFF283593))
+                                    .clickable { onStartRearDisplayTransfer() }
+                                    .padding(horizontal = 7.dp, vertical = 4.dp)
+                            ) {
+                                Text("🔄 REAR", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+                }
+
+                if (isFoldFeatureActive && foldPosture == FoldPosture.HALF_OPENED_HORIZONTAL) {
+                    // Tabletop posture: Top = Pokédex Front / Silhouette, Bottom = Entry & Controls
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) {
+                            CoverScreenContent(
+                                viewModel = viewModel,
+                                isExternalCoverSurface = false,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .padding(vertical = 2.dp)
+                                .background(Color(0xFF440000), RoundedCornerShape(5.dp))
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                        ) {
                             PokedexDisplay(
                                 uiState = uiState,
                                 pokemonList = filteredPokemonList,
-                                searchQuery = "",
+                                searchQuery = searchQuery,
                                 viewModel = viewModel,
                                 onGalleryClick = launchGallery,
                                 isListOnly = false,
                                 listState = detailListState,
                                 isCompact = true,
+                                listAlpha = listAlpha.value,
                                 modifier = Modifier.fillMaxSize()
                             )
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        ) {
+                            if (isFoldFeatureActive && innerSplitEnabled) {
+                                CoverScreenContent(
+                                    viewModel = viewModel,
+                                    isExternalCoverSurface = false,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                PokedexDisplay(
+                                    uiState = uiState,
+                                    pokemonList = filteredPokemonList,
+                                    searchQuery = searchQuery,
+                                    viewModel = viewModel,
+                                    onGalleryClick = launchGallery,
+                                    isListOnly = true,
+                                    listState = listState,
+                                    isCompact = false,
+                                    listAlpha = listAlpha.value,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
+
+                        PokedexFoldHinge(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .padding(horizontal = 4.dp)
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        ) {
+                            if (uiState is PokedexState.Idle) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(Color.Black, shape = RoundedCornerShape(8.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        "SELECT A POKÉMON OR TAP THE BLUE SCANNER LENS.",
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(16.dp)
+                                    )
+                                }
+                            } else {
+                                PokedexDisplay(
+                                    uiState = uiState,
+                                    pokemonList = filteredPokemonList,
+                                    searchQuery = "",
+                                    viewModel = viewModel,
+                                    onGalleryClick = launchGallery,
+                                    isListOnly = false,
+                                    listState = detailListState,
+                                    isCompact = true,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
                         }
                     }
                 }

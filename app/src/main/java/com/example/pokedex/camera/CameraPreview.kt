@@ -32,10 +32,21 @@ fun CameraPreview(
         } 
     }
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
+    // Holds the bound provider so the camera can be released when the scanner leaves composition
+    // (bindToLifecycle uses the Activity lifecycle, which would otherwise keep the camera open).
+    val boundProvider = remember { arrayOfNulls<ProcessCameraProvider>(1) }
+    val isDisposed = remember { booleanArrayOf(false) }
 
     DisposableEffect(Unit) {
         onDispose {
+            isDisposed[0] = true
             controller?.setTorch(false)
+            try {
+                boundProvider[0]?.unbindAll()
+            } catch (e: Exception) {
+                android.util.Log.w("CameraPreview", "unbindAll failed: ${e.message}")
+            }
+            boundProvider[0] = null
             cameraExecutor.shutdown()
         }
     }
@@ -44,6 +55,8 @@ fun CameraPreview(
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
         
         cameraProviderFuture.addListener({
+            // Scanner already closed before the provider was ready: never bind a camera nobody will release.
+            if (isDisposed[0]) return@addListener
             val cameraProvider = cameraProviderFuture.get()
             
             val preview = Preview.Builder().build().also {
@@ -52,7 +65,7 @@ fun CameraPreview(
             
             val imageAnalyzer = ImageAnalysis.Builder()
                 .setTargetAspectRatio(androidx.camera.core.AspectRatio.RATIO_4_3)
-                .setTargetRotation(previewView.display.rotation)
+                .setTargetRotation(previewView.display?.rotation ?: android.view.Surface.ROTATION_0)
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build()
                 .also {
@@ -69,7 +82,8 @@ fun CameraPreview(
                     preview,
                     imageAnalyzer
                 )
-                
+                boundProvider[0] = cameraProvider
+
                 // Attach camera & metering to controller
                 controller?.attachCamera(camera, previewView.meteringPointFactory)
                 

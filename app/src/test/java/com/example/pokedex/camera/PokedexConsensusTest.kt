@@ -226,4 +226,68 @@ class PokedexConsensusTest {
             canAutoLock("lunala", 16, targetFrames, 0.1939f, 0.1939f)
         )
     }
+
+    @Test
+    fun testNoPokemonBackgroundClassRejectedOverBulbasaur() {
+        val labels = listOf("bulbasaur", "venusaur", "blastoise", "pikachu", TFLiteClassifier.NEGATIVE_LABEL)
+        val probs = floatArrayOf(0.24f, 0.08f, 0.04f, 0.02f, 0.62f)
+        val gate = TFLiteClassifier.evaluateDetectionGate(probs, labels)
+        assertFalse("Grass/background winning `no_pokemon` must be rejected", gate.isPokemon)
+        assertEquals("NEGATIVE_CLASS", gate.rejectionReason)
+        assertEquals(0, gate.bestPokemonIndex)
+    }
+
+    @Test
+    fun testFlatGrassNoiseRejectedBelowFloorAndMargin() {
+        val labels = listOf("bulbasaur", "venusaur", "blastoise", "pikachu", TFLiteClassifier.NEGATIVE_LABEL)
+        val probs = floatArrayOf(0.06f, 0.13f, 0.11f, 0.04f, 0.18f)
+        val gate = TFLiteClassifier.evaluateDetectionGate(probs, labels)
+        assertFalse("Weak flat grass distribution (0.13 Venusaur vs 0.11 Blastoise) must be rejected", gate.isPokemon)
+    }
+
+    @Test
+    fun testOverlayTightFollowerCropOverridesOuterGrassCrops() {
+        val labels = listOf("bulbasaur", "pikachu", "charizard", TFLiteClassifier.NEGATIVE_LABEL)
+        // Tight crops (0.42x, 0.62x) lock onto 16-bit Pikachu follower; wide outer crops (1.0x, 1.25x) see mostly grass
+        val crop042 = floatArrayOf(0.03f, 0.64f, 0.02f, 0.08f)
+        val crop062 = floatArrayOf(0.04f, 0.42f, 0.02f, 0.20f)
+        val crop100 = floatArrayOf(0.10f, 0.05f, 0.02f, 0.72f)
+        val crop125 = floatArrayOf(0.11f, 0.03f, 0.02f, 0.76f)
+
+        val result = com.example.pokedex.overlay.BattleOverlayCropHelper.evaluateOverlayCropDistributions(
+            listOf(crop042, crop062, crop100, crop125),
+            labels
+        )
+        assertFalse("Strong tight follower crops must not be rejected by surrounding grass", result.isRejected)
+        assertTrue("Pikachu fused probability should lead cleanly", result.fusedProbs[1] > result.fusedProbs[0])
+    }
+
+    @Test
+    fun testOverlayAllGrassCropsRejectWithNoPokemonFound() {
+        val labels = listOf("bulbasaur", "venusaur", "blastoise", TFLiteClassifier.NEGATIVE_LABEL)
+        val grassCropA = floatArrayOf(0.14f, 0.11f, 0.08f, 0.52f)
+        val grassCropB = floatArrayOf(0.09f, 0.12f, 0.10f, 0.58f)
+
+        val result = com.example.pokedex.overlay.BattleOverlayCropHelper.evaluateOverlayCropDistributions(
+            listOf(grassCropA, grassCropB),
+            labels
+        )
+        assertTrue("Empty grass across all overlay crops must trigger NO POKEMON FOUND rejection", result.isRejected)
+    }
+
+    @Test
+    fun testOverlayMultiScaleCropsCoverSmallFollowersAndClamp() {
+        val crops = com.example.pokedex.overlay.BattleOverlayCropHelper.computeMultiScaleReticleCrops(
+            screenWidth = 1080,
+            screenHeight = 2400,
+            reticleCenterX = 540,
+            reticleCenterY = 1200,
+            reticleSizePx = 500
+        )
+        assertTrue("Should generate tight + wide multi-scale crops", crops.size >= 4)
+        assertTrue("Should include tight inner crop (~210px) for 16-bit/voxel followers", crops.any { it.width <= 220 })
+        assertTrue("All crops must stay strictly inside screen bounds", crops.all {
+            it.left >= 0 && it.top >= 0 && it.left + it.width <= 1080 && it.top + it.height <= 2400
+        })
+    }
 }

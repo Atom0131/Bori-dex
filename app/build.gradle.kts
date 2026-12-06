@@ -94,6 +94,9 @@ dependencies {
   implementation(libs.androidx.navigation3.runtime)
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
+  // Foldable & WindowManager (WindowAreaController, FoldingFeature, WindowMetrics)
+  implementation(libs.androidx.window)
+
   // CameraX
   val camerax_version = "1.3.0"
   implementation("androidx.camera:camera-core:${camerax_version}")

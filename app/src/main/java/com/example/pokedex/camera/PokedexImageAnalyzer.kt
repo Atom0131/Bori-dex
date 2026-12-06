@@ -14,6 +14,19 @@ class PokedexImageAnalyzer(
     private val onFrame: (Bitmap) -> Unit
 ) : ImageAnalysis.Analyzer {
 
+    companion object {
+        const val WIDE_CROP_FRACTION = 0.85f
+        const val TIGHT_CROP_FRACTION = 0.50f
+
+        @Volatile
+        var cropFraction: Float = WIDE_CROP_FRACTION
+
+        fun toggleZoomCrop(): Float {
+            cropFraction = if (cropFraction < 0.65f) WIDE_CROP_FRACTION else TIGHT_CROP_FRACTION
+            return cropFraction
+        }
+    }
+
     private var frameCount = 0
 
     override fun analyze(image: ImageProxy) {
@@ -33,16 +46,12 @@ class PokedexImageAnalyzer(
                 Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
             } else raw
             
-            // Center-crop to 1:1 square matching the camera targeting reticle
-            // Reticle on screen is 240dp on a ~384dp-412dp screen (~70% of minDim),
-            // and is positioned at offset(y = -32.dp), which is ~44% down the camera container.
-            // Aligning the vertical crop center ensures what the user frames inside the reticle
-            // brackets matches the exact input fed to the classifier.
+            // Center-crop to 1:1 square matching the camera targeting reticle (1x wide 85% or 2x close 50% for small followers)
             val minDim = minOf(upright.width, upright.height)
-            val cropDim = (minDim * 0.85f).toInt()
-            val cropX = (upright.width - cropDim) / 2
+            val cropDim = (minDim * cropFraction.coerceIn(0.35f, 0.95f)).toInt().coerceAtLeast(32)
+            val cropX = ((upright.width - cropDim) / 2).coerceIn(0, (upright.width - cropDim).coerceAtLeast(0))
             val centerOpticalY = (upright.height * 0.441f).toInt()
-            val cropY = (centerOpticalY - cropDim / 2).coerceIn(0, upright.height - cropDim)
+            val cropY = (centerOpticalY - cropDim / 2).coerceIn(0, (upright.height - cropDim).coerceAtLeast(0))
             val centeredSquare = Bitmap.createBitmap(upright, cropX, cropY, cropDim, cropDim)
             onFrame(centeredSquare)
         }

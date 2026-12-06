@@ -36,6 +36,70 @@ class TFLiteClassifier(context: Context) {
 
     fun getLabels(): List<String> = labels
 
+    companion object {
+        const val NEGATIVE_LABEL = "no_pokemon"
+
+        data class DetectionGateResult(
+            val isPokemon: Boolean,
+            val bestPokemonIndex: Int,
+            val bestPokemonProb: Float,
+            val secondPokemonProb: Float,
+            val noPokemonProb: Float,
+            val rejectionReason: String?
+        )
+
+        fun isNegativeLabel(label: String?): Boolean {
+            if (label.isNullOrBlank()) return false
+            val norm = label.trim().lowercase()
+            return norm == NEGATIVE_LABEL || norm == "zzz_no_pokemon" || norm == "unknown"
+        }
+
+        fun findNegativeIndex(labels: List<String>): Int =
+            labels.indexOfFirst { isNegativeLabel(it) }
+
+        fun evaluateDetectionGate(
+            probs: FloatArray,
+            labels: List<String>,
+            minConfidence: Float = 0.16f,
+            strongConfidenceBypass: Float = 0.40f,
+            minMargin: Float = 0.03f,
+            minRatio: Float = 1.25f,
+            maxNoPokemonProb: Float = 0.30f,
+            maxNoPokemonRatio: Float = 0.85f
+        ): DetectionGateResult {
+            val negIdx = findNegativeIndex(labels)
+            val noPokemonProb = if (negIdx in probs.indices) probs[negIdx] else 0f
+
+            var bestIdx = -1
+            var bestVal = -1f
+            var secondVal = 0f
+            for (i in probs.indices) {
+                if (i == negIdx || isNegativeLabel(labels.getOrNull(i))) continue
+                val p = probs[i]
+                if (p > bestVal) {
+                    secondVal = bestVal.coerceAtLeast(0f)
+                    bestVal = p
+                    bestIdx = i
+                } else if (p > secondVal) {
+                    secondVal = p
+                }
+            }
+
+            if (bestIdx < 0 || bestVal < minConfidence) {
+                return DetectionGateResult(false, bestIdx, bestVal.coerceAtLeast(0f), secondVal, noPokemonProb, "LOW_CONFIDENCE")
+            }
+            if (negIdx >= 0 && ((noPokemonProb >= maxNoPokemonProb && bestVal < 0.55f) || noPokemonProb >= bestVal * maxNoPokemonRatio)) {
+                return DetectionGateResult(false, bestIdx, bestVal, secondVal, noPokemonProb, "NEGATIVE_CLASS")
+            }
+            val leadMargin = bestVal - secondVal
+            val leadRatio = if (secondVal > 0.0001f) bestVal / secondVal else 10f
+            if (bestVal < strongConfidenceBypass && leadMargin < minMargin && leadRatio < minRatio) {
+                return DetectionGateResult(false, bestIdx, bestVal, secondVal, noPokemonProb, "AMBIGUOUS_CLUTTER")
+            }
+            return DetectionGateResult(true, bestIdx, bestVal, secondVal, noPokemonProb, null)
+        }
+    }
+
     @Synchronized
     fun getProbabilities(bitmap: Bitmap): FloatArray {
         val scaledBitmap = if (bitmap.width == 224 && bitmap.height == 224) {
@@ -112,10 +176,10 @@ class TFLiteClassifier(context: Context) {
         // With 1025 classes, random chance = 1/1025 = 0.00098 (0.098%).
         // A threshold of 0.15 (15%) is >150x above random baseline, easily
         // catching genuine 80%+ detections while rejecting room background clutter.
-        if (maxVal < 0.15f) {
+        if (maxVal < 0.16f || isNegativeLabel(labels.getOrNull(maxIdx))) {
             return "UNKNOWN"
         }
-        
+
         return labels[maxIdx]
     }
     

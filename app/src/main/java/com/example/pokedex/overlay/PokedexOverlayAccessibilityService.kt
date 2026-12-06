@@ -87,6 +87,26 @@ enum class OverlayMode {
     BATTLE_GUIDE
 }
 
+enum class OverlayReticleSize(val shortLabel: String, val dpValue: Int) {
+    SMALL("S", 112),
+    MEDIUM("M", 168),
+    LARGE("L", 224);
+
+    fun next(): OverlayReticleSize = when (this) {
+        LARGE -> MEDIUM
+        MEDIUM -> SMALL
+        SMALL -> LARGE
+    }
+}
+
+data class OverlayFusionResult(
+    val isRejected: Boolean,
+    val fusedProbs: FloatArray,
+    val noPokemonProb: Float,
+    val topSpeciesProb: Float,
+    val rejectionReason: String?
+)
+
 data class CropRect(
     val left: Int,
     val top: Int,
@@ -122,6 +142,82 @@ object BattleOverlayCropHelper {
         val left = (reticleCenterX - targetSize / 2).coerceIn(0, (safeW - targetSize).coerceAtLeast(0))
         val top = (reticleCenterY - targetSize / 2).coerceIn(0, (safeH - targetSize).coerceAtLeast(0))
         return CropRect(left = left, top = top, width = targetSize, height = targetSize)
+    }
+
+    val OVERLAY_CROP_SCALES = listOf(0.42f, 0.62f, 0.85f, 1.0f, 1.25f)
+
+    fun computeMultiScaleReticleCrops(
+        screenWidth: Int,
+        screenHeight: Int,
+        reticleCenterX: Int,
+        reticleCenterY: Int,
+        reticleSizePx: Int
+    ): List<CropRect> {
+        return OVERLAY_CROP_SCALES.map { scale ->
+            computeReticleCropBounds(screenWidth, screenHeight, reticleCenterX, reticleCenterY, reticleSizePx, scale)
+        }.distinct()
+    }
+
+    fun evaluateOverlayCropDistributions(
+        cropProbList: List<FloatArray>,
+        labels: List<String>
+    ): OverlayFusionResult {
+        if (cropProbList.isEmpty() || labels.isEmpty()) {
+            return OverlayFusionResult(true, FloatArray(labels.size), 1.0f, 0f, "NO_CROPS")
+        }
+
+        val perCropGates = cropProbList.map { probs ->
+            probs to TFLiteClassifier.evaluateDetectionGate(
+                probs = probs,
+                labels = labels,
+                minConfidence = 0.16f,
+                strongConfidenceBypass = 0.36f,
+                minMargin = 0.025f,
+                minRatio = 1.25f,
+                maxNoPokemonProb = 0.34f,
+                maxNoPokemonRatio = 0.90f
+            )
+        }
+        val validCrops = perCropGates.filter { (_, g) -> g.isPokemon }
+        val activeCrops = if (validCrops.isNotEmpty()) validCrops else perCropGates
+
+        val fusedProbs = FloatArray(labels.size)
+        var totalWeight = 0f
+        for ((probs, gate) in activeCrops) {
+            val w = if (gate.isPokemon) gate.bestPokemonProb.coerceAtLeast(0.10f) else 0.10f
+            totalWeight += w
+            for (i in probs.indices) {
+                if (i < fusedProbs.size) {
+                    fusedProbs[i] += probs[i] * w
+                }
+            }
+        }
+        if (totalWeight > 0f) {
+            for (i in fusedProbs.indices) {
+                fusedProbs[i] /= totalWeight
+            }
+        }
+
+        val finalGate = TFLiteClassifier.evaluateDetectionGate(
+            probs = fusedProbs,
+            labels = labels,
+            minConfidence = 0.20f,
+            strongConfidenceBypass = 0.38f,
+            minMargin = 0.03f,
+            minRatio = 1.25f,
+            maxNoPokemonProb = 0.32f,
+            maxNoPokemonRatio = 0.85f
+        )
+
+        val strongTightHit = validCrops.any { (_, g) -> g.bestPokemonProb >= 0.32f && g.noPokemonProb < 0.45f }
+        val isRejected = !finalGate.isPokemon && !strongTightHit
+        return OverlayFusionResult(
+            isRejected = isRejected,
+            fusedProbs = fusedProbs,
+            noPokemonProb = finalGate.noPokemonProb,
+            topSpeciesProb = finalGate.bestPokemonProb,
+            rejectionReason = if (isRejected) (finalGate.rejectionReason ?: "NO_POKEMON") else null
+        )
     }
 
     fun computeTacticalBattleProfile(
@@ -319,6 +415,16 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
     private val _allPokemon = MutableStateFlow<List<PokemonEntity>>(emptyList())
     private val _isShiny = MutableStateFlow(false)
     private val _showQuickPicker = MutableStateFlow(false)
+    private val _autoSpeakOnScan = MutableStateFlow(false)
+    private val _reticleSize = MutableStateFlow(OverlayReticleSize.LARGE)
+
+    private fun logOverlayTelemetry(message: String) {
+        try {
+            val file = java.io.File(applicationContext.filesDir, "scanner_telemetry.log")
+            val ts = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
+            file.appendText("[$ts] $message\n")
+        } catch (_: Exception) {}
+    }
 
     // Reticle center on screen (updated by Compose layout coordinates)
     @Volatile
@@ -407,6 +513,7 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
                 withContext(Dispatchers.Main) {
                     val offlineTts = OfflineTTS(applicationContext)
                     val prefs = applicationContext.getSharedPreferences("pokedex_prefs", Context.MODE_PRIVATE)
+                    _autoSpeakOnScan.value = prefs.getBoolean("overlay_auto_speak", false)
                     val profileId = prefs.getString("voice_profile", VoiceProfile.ORIGINAL_90S_MALE.id) ?: VoiceProfile.ORIGINAL_90S_MALE.id
                     val profile = VoiceProfile.fromId(profileId)
                     val dsp = prefs.getBoolean("dsp_enabled", true)
@@ -495,6 +602,8 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
                     val allList by _allPokemon.collectAsState()
                     val isShiny by _isShiny.collectAsState()
                     val showPicker by _showQuickPicker.collectAsState()
+                    val autoSpeak by _autoSpeakOnScan.collectAsState()
+                    val reticleSize by _reticleSize.collectAsState()
 
                     if (visible) {
                         OverlayScannerAndBattleHud(
@@ -509,6 +618,11 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
                             allPokemon = allList,
                             isShiny = isShiny,
                             showQuickPicker = showPicker,
+                            autoSpeakOnScan = autoSpeak,
+                            reticleSize = reticleSize,
+                            onCycleReticleSize = {
+                                _reticleSize.value = _reticleSize.value.next()
+                            },
                             onDragOverlay = { dx, dy ->
                                 moveOverlayBy(dx.roundToInt(), dy.roundToInt())
                             },
@@ -536,6 +650,17 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
                             onSpeakBattleBriefing = { briefing ->
                                 tts?.stop()
                                 tts?.speak(briefing)
+                            },
+                            onToggleAutoSpeak = {
+                                val next = !_autoSpeakOnScan.value
+                                _autoSpeakOnScan.value = next
+                                applicationContext.getSharedPreferences("pokedex_prefs", Context.MODE_PRIVATE)
+                                    .edit()
+                                    .putBoolean("overlay_auto_speak", next)
+                                    .apply()
+                                if (!next) {
+                                    tts?.stop()
+                                }
                             },
                             onCloseOverlay = {
                                 tts?.stop()
@@ -619,10 +744,12 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
             _availableForms.value = forms
         }
 
-        val displayTitle = PokemonFormDetector.formatFormDisplayName(pokemon.name)
-        val profile = BattleOverlayCropHelper.computeTacticalBattleProfile(displayTitle, pokemon.type)
-        tts?.stop()
-        tts?.speak(profile.spokenBriefing)
+        if (_autoSpeakOnScan.value) {
+            val displayTitle = PokemonFormDetector.formatFormDisplayName(pokemon.name)
+            val profile = BattleOverlayCropHelper.computeTacticalBattleProfile(displayTitle, pokemon.type)
+            tts?.stop()
+            tts?.speak(profile.spokenBriefing)
+        }
     }
 
     private fun extractWindowPokemonHint(allPokemon: List<PokemonEntity>): PokemonEntity? {
@@ -661,6 +788,9 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
         _scanProgress.value = 0.35f
 
         serviceScope.launch {
+          // Any failure (OOM on screenshot crops, DB, classifier init) must not crash the process
+          // or leave _isScanning stuck true, which would make every later scan a no-op.
+          try {
             delay(220)
             _scanStatusText.value = "LOCKING TARGET..."
             _scanStreak.value = 14
@@ -685,6 +815,7 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
 
                 val resolvedCandidates = mutableListOf<PokemonEntity>()
                 var isShinyDetected = false
+                var overlayFusion: OverlayFusionResult? = null
 
                 if (capturedBitmap != null) {
                     val sw = capturedBitmap.width
@@ -693,90 +824,111 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
                     val cy = (forcedReticleY ?: reticleCenterScreenY).coerceIn(0, sh)
                     forcedReticleX = null
                     forcedReticleY = null
-                    val boxPx = reticleBoxSizePx.coerceIn(120, minOf(sw, sh))
+                    val boxPx = reticleBoxSizePx.coerceIn(96, minOf(sw, sh))
 
-                    val r100 = BattleOverlayCropHelper.computeReticleCropBounds(sw, sh, cx, cy, boxPx, 1.0f)
-                    val r075 = BattleOverlayCropHelper.computeReticleCropBounds(sw, sh, cx, cy, boxPx, 0.75f)
-                    val r125 = BattleOverlayCropHelper.computeReticleCropBounds(sw, sh, cx, cy, boxPx, 1.25f)
-
-                    val crops = listOf(r100, r075, r125).mapNotNull { rect ->
+                    val cropRects = BattleOverlayCropHelper.computeMultiScaleReticleCrops(sw, sh, cx, cy, boxPx)
+                    val crops = cropRects.mapNotNull { rect ->
                         runCatching {
                             Bitmap.createBitmap(capturedBitmap, rect.left, rect.top, rect.width, rect.height)
                         }.getOrNull()
                     }
 
-                    val fusedProbs = FloatArray(labels.size)
-                    var totalWeight = 0f
-                    for (cropBmp in crops) {
-                        val probs = clf.getProbabilities(cropBmp)
-                        val peak = (probs.maxOrNull() ?: 0.01f).coerceAtLeast(0.05f)
-                        totalWeight += peak
-                        for (i in probs.indices) {
-                            fusedProbs[i] += probs[i] * peak
-                        }
-                    }
-                    if (totalWeight > 0f) {
-                        for (i in fusedProbs.indices) {
-                            fusedProbs[i] /= totalWeight
-                        }
-                    }
+                    val cropProbsList = crops.map { cropBmp -> clf.getProbabilities(cropBmp) }
+                    val fusion = BattleOverlayCropHelper.evaluateOverlayCropDistributions(cropProbsList, labels)
+                    overlayFusion = fusion
+                    val negIdx = TFLiteClassifier.findNegativeIndex(labels)
 
-                    val topIndices = fusedProbs.withIndex()
-                        .sortedByDescending { it.value }
-                        .take(6)
+                    if (!fusion.isRejected) {
+                        val topIndices = fusion.fusedProbs.withIndex()
+                            .filter { it.index != negIdx && !TFLiteClassifier.isNegativeLabel(labels.getOrNull(it.index)) }
+                            .sortedByDescending { it.value }
+                            .take(6)
 
-                    for (cand in topIndices) {
-                        val label = labels.getOrNull(cand.index) ?: continue
-                        val extracted = nameMatcher.extractName(label) ?: label.lowercase().trim()
-                        val entity = dao.getPokemonByName(extracted)
-                            ?: dao.getPokemonByName(label.lowercase().trim())
-                            ?: dao.getPokemonByName(extracted.substringBefore("-"))
-                        if (entity != null && resolvedCandidates.none { it.id == entity.id }) {
-                            resolvedCandidates.add(entity)
+                        for (cand in topIndices) {
+                            val label = labels.getOrNull(cand.index) ?: continue
+                            val extracted = nameMatcher.extractName(label) ?: label.lowercase().trim()
+                            val entity = dao.getPokemonByName(extracted)
+                                ?: dao.getPokemonByName(label.lowercase().trim())
+                                ?: dao.getPokemonByName(extracted.substringBefore("-"))
+                            if (entity != null && resolvedCandidates.none { it.id == entity.id }) {
+                                resolvedCandidates.add(entity)
+                            }
+                            if (resolvedCandidates.size >= 3) break
                         }
-                        if (resolvedCandidates.size >= 3) break
-                    }
 
-                    val primaryCrop = crops.firstOrNull()
-                    val topEntity = resolvedCandidates.firstOrNull()
-                    if (primaryCrop != null && topEntity != null) {
-                        val formNames = topEntity.forms.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                        val formEntities = if (formNames.isNotEmpty()) dao.getPokemonByNames(formNames) else emptyList()
-                        val disambig = PokemonFormDetector.disambiguate(primaryCrop, topEntity, formEntities)
-                        isShinyDetected = disambig.isShiny
-                        if (!disambig.resolvedFormName.equals(topEntity.name, ignoreCase = true)) {
-                            val matchedForm = formEntities.firstOrNull { it.name.equals(disambig.resolvedFormName, ignoreCase = true) }
-                            if (matchedForm != null) {
-                                resolvedCandidates[0] = matchedForm
+                        val primaryCrop = crops.firstOrNull()
+                        val topEntity = resolvedCandidates.firstOrNull()
+                        if (primaryCrop != null && topEntity != null) {
+                            val formNames = topEntity.forms.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                            val formEntities = if (formNames.isNotEmpty()) dao.getPokemonByNames(formNames) else emptyList()
+                            val disambig = PokemonFormDetector.disambiguate(primaryCrop, topEntity, formEntities)
+                            isShinyDetected = disambig.isShiny
+                            if (!disambig.resolvedFormName.equals(topEntity.name, ignoreCase = true)) {
+                                val matchedForm = formEntities.firstOrNull { it.name.equals(disambig.resolvedFormName, ignoreCase = true) }
+                                if (matchedForm != null) {
+                                    resolvedCandidates[0] = matchedForm
+                                }
                             }
                         }
                     }
                 }
 
-                // Resolve candidates with ambient window hint (visual is PRIMARY)
-                val hintPokemon = extractWindowPokemonHint(_allPokemon.value)
+                // Resolve candidates with ambient window hint ONLY if visual scan did not actively reject background
+                val hintPokemon = if (overlayFusion?.isRejected == true) null else extractWindowPokemonHint(_allPokemon.value)
                 val finalCandidates = BattleOverlayCropHelper.resolveCandidatesWithHint(resolvedCandidates, hintPokemon).toMutableList()
+                val winner = finalCandidates.firstOrNull()
 
-                if (finalCandidates.isEmpty()) {
-                    val fallback = _lockedPokemon.value
-                        ?: dao.getPokemonById(6)
-                        ?: dao.getFirstPokemon()
-                    if (fallback != null) {
-                        finalCandidates.add(fallback)
+                if (winner == null || (overlayFusion?.isRejected == true && hintPokemon == null)) {
+                    val reason = overlayFusion?.rejectionReason ?: "NO_CANDIDATE"
+                    val bgPct = ((overlayFusion?.noPokemonProb ?: 0f) * 100).toInt()
+                    val topPct = ((overlayFusion?.topSpeciesProb ?: 0f) * 100).toInt()
+                    val logMsg = "Overlay REJECTED ($reason): bg=$bgPct% topSpecies=$topPct% reticlePx=$reticleBoxSizePx"
+                    android.util.Log.d("PokedexOverlayService", logMsg)
+                    logOverlayTelemetry(logMsg)
+
+                    withContext(Dispatchers.Main) {
+                        _isScanning.value = false
+                        _scanStreak.value = 0
+                        _scanProgress.value = 0f
+                        _overlayMode.value = OverlayMode.SCANNER_RETICLE
+                        _scanStatusText.value = "⚠ NO POKÉMON FOUND"
+                        if (_autoSpeakOnScan.value) {
+                            tts?.stop()
+                            tts?.speak("No Pokémon found.")
+                        }
                     }
+                    return@withContext
                 }
+
+                val topPct = ((overlayFusion?.topSpeciesProb ?: 0f) * 100).toInt()
+                val bgPct = ((overlayFusion?.noPokemonProb ?: 0f) * 100).toInt()
+                val lockLog = "Overlay LOCKED: ${winner.name}(#${winner.id}) top=$topPct% bg=$bgPct% shiny=$isShinyDetected reticlePx=$reticleBoxSizePx"
+                android.util.Log.d("PokedexOverlayService", lockLog)
+                logOverlayTelemetry(lockLog)
 
                 withContext(Dispatchers.Main) {
                     _isScanning.value = false
                     _scanStreak.value = 0
                     _scanProgress.value = 0f
                     _scanStatusText.value = "DRAG OVER POKÉMON & TAP SCAN"
-                    val winner = finalCandidates.firstOrNull()
-                    if (winner != null) {
-                        applyLockedPokemon(winner, finalCandidates.take(3), isShiny = isShinyDetected)
-                    }
+                    applyLockedPokemon(winner, finalCandidates.take(3), isShiny = isShinyDetected)
                 }
             }
+          } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+          } catch (e: Throwable) {
+            android.util.Log.e("PokedexOverlayService", "Overlay scan failed", e)
+            logOverlayTelemetry("Overlay scan FAILED: ${e.javaClass.simpleName}: ${e.message}")
+            _overlayMode.value = OverlayMode.SCANNER_RETICLE
+            _scanStatusText.value = "⚠ SCAN FAILED — TAP SCAN TO RETRY"
+          } finally {
+            composeView?.alpha = 1f
+            if (_isScanning.value) {
+                _isScanning.value = false
+                _scanStreak.value = 0
+                _scanProgress.value = 0f
+            }
+          }
         }
     }
 
@@ -831,6 +983,9 @@ fun OverlayScannerAndBattleHud(
     allPokemon: List<PokemonEntity>,
     isShiny: Boolean,
     showQuickPicker: Boolean,
+    autoSpeakOnScan: Boolean,
+    reticleSize: OverlayReticleSize,
+    onCycleReticleSize: () -> Unit,
     onDragOverlay: (Float, Float) -> Unit,
     onReticleBoundsUpdated: (Int, Int, Int) -> Unit,
     onChangeMode: (OverlayMode) -> Unit,
@@ -839,6 +994,7 @@ fun OverlayScannerAndBattleHud(
     onToggleShiny: () -> Unit,
     onToggleQuickPicker: () -> Unit,
     onSpeakBattleBriefing: (String) -> Unit,
+    onToggleAutoSpeak: () -> Unit,
     onCloseOverlay: () -> Unit
 ) {
     when (mode) {
@@ -902,6 +1058,7 @@ fun OverlayScannerAndBattleHud(
 
         OverlayMode.SCANNER_RETICLE -> {
             val reticleColor = when {
+                scanStatusText.contains("NO POK", ignoreCase = true) -> Color(0xFFFF5252)
                 scanProgress >= 1.0f -> Color(0xFF00FF66)
                 isScanning -> Color(0xFFFF9900)
                 else -> Color(0xFF00FFCC)
@@ -947,7 +1104,7 @@ fun OverlayScannerAndBattleHud(
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(248.dp)
+                modifier = Modifier.width(maxOf(200, reticleSize.dpValue + 24).dp)
             ) {
                 // Top Drag & Control Bar
                 Row(
@@ -976,6 +1133,20 @@ fun OverlayScannerAndBattleHud(
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .background(Color(0xFFFFCC00).copy(alpha = 0.22f), RoundedCornerShape(4.dp))
+                                .border(1.dp, Color(0xFFFFCC00), RoundedCornerShape(4.dp))
+                                .clickable { onCycleReticleSize() }
+                                .padding(horizontal = 5.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "FOV:${reticleSize.shortLabel}",
+                                color = Color(0xFFFFCC00),
+                                fontSize = 8.5.sp,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
                         if (lockedPokemon != null) {
                             Box(
                                 modifier = Modifier
@@ -1013,7 +1184,7 @@ fun OverlayScannerAndBattleHud(
                 // Center Transparent Animated Scanner Reticle (Same animation as ActiveScannerHud)
                 Box(
                     modifier = Modifier
-                        .size(224.dp)
+                        .size(reticleSize.dpValue.dp)
                         .background(Color.Black.copy(alpha = 0.14f))
                         .border(1.5.dp, reticleColor.copy(alpha = 0.55f))
                         .onGloballyPositioned { coords ->
@@ -1490,20 +1661,48 @@ fun OverlayScannerAndBattleHud(
                                 }
                             }
 
-                            // Dexter TTS Battle Briefing Button
-                            Box(
-                                modifier = Modifier
-                                    .background(Color(0xFF00FFCC), RoundedCornerShape(8.dp))
-                                    .clickable { onSpeakBattleBriefing(battleProfile.spokenBriefing) }
-                                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                                contentAlignment = Alignment.Center
+                            // Dexter TTS Battle Briefing & Auto-Speak Toggle
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Text(
-                                    text = "🔊 READ",
-                                    color = Color.Black,
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 9.5.sp
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .background(Color(0xFF00FFCC), RoundedCornerShape(8.dp))
+                                        .clickable { onSpeakBattleBriefing(battleProfile.spokenBriefing) }
+                                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "🔊 READ",
+                                        color = Color.Black,
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 9.5.sp
+                                    )
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .background(
+                                            if (autoSpeakOnScan) Color(0xFF00FFCC).copy(alpha = 0.22f) else Color(0xFF1E272E),
+                                            RoundedCornerShape(7.dp)
+                                        )
+                                        .border(
+                                            1.dp,
+                                            if (autoSpeakOnScan) Color(0xFF00FFCC) else Color.Gray.copy(alpha = 0.5f),
+                                            RoundedCornerShape(7.dp)
+                                        )
+                                        .clickable { onToggleAutoSpeak() }
+                                        .padding(horizontal = 7.dp, vertical = 3.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = if (autoSpeakOnScan) "AUTO 🔊" else "AUTO 🔇",
+                                        color = if (autoSpeakOnScan) Color(0xFF00FFCC) else Color(0xFFB0BEC5),
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 8.5.sp
+                                    )
+                                }
                             }
                         }
                     }
