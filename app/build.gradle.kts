@@ -1,19 +1,9 @@
-import java.util.Properties
-import java.io.FileInputStream
-
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
   id("com.google.devtools.ksp")
 }
-
-val localProperties = Properties()
-val localPropertiesFile = rootProject.file("local.properties")
-if (localPropertiesFile.exists()) {
-    localProperties.load(FileInputStream(localPropertiesFile))
-}
-val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY") ?: "\"\""
 
 android {
     namespace = "com.example.pokedex"
@@ -24,7 +14,6 @@ android {
         targetSdk = 36
         versionCode = 21
         versionName = "2.0.4"
-        buildConfigField("String", "GEMINI_API_KEY", geminiApiKey)
     }
 
     buildTypes {
