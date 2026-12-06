@@ -85,7 +85,7 @@ import kotlinx.coroutines.launch
  * foldable cover / front pane so both always look identical.
  */
 @Composable
-fun WhosThatScene(state: PokedexState.WhosThat, isCompact: Boolean) {
+fun WhosThatScene(state: PokedexState.WhosThat, isCompact: Boolean, scale: Float = 1f, spriteBoost: Float = 1f) {
         val pokemon = state.pokemon
         val spriteModel = getPokemonSpriteModel(pokemon, state.isShiny)
         // 1997 Anime Sunburst / Radial Background & Dynamic Animations
@@ -186,7 +186,7 @@ fun WhosThatScene(state: PokedexState.WhosThat, isCompact: Boolean) {
                 Text(
                     text = "WHO'S THAT POKÉMON?",
                     color = Color(0xFFFFDE00),
-                    fontSize = if (isCompact) 22.sp else 26.sp,
+                    fontSize = (if (isCompact) 22.sp else 26.sp) * (1f + (scale - 1f) * 0.6f),
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center,
                     style = androidx.compose.ui.text.TextStyle(
@@ -205,8 +205,8 @@ fun WhosThatScene(state: PokedexState.WhosThat, isCompact: Boolean) {
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 // Centered Animated Silhouette Stage (Circle + Aura + Silhouette share exact center)
-                val stageCircleSize = if (isCompact) 200.dp else 240.dp
-                val spriteSize = if (isCompact) 155.dp else 190.dp
+                val stageCircleSize = (if (isCompact) 200.dp else 240.dp) * scale
+                val spriteSize = (if (isCompact) 155.dp else 190.dp) * scale * spriteBoost
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(stageCircleSize)
@@ -221,7 +221,7 @@ fun WhosThatScene(state: PokedexState.WhosThat, isCompact: Boolean) {
                     // Subtle backing spotlight aura
                     Box(
                         modifier = Modifier
-                            .size(if (isCompact) 160.dp else 195.dp)
+                            .size((if (isCompact) 160.dp else 195.dp) * scale)
                             .background(
                                 Brush.radialGradient(
                                     colors = listOf(
@@ -271,7 +271,7 @@ fun WhosThatScene(state: PokedexState.WhosThat, isCompact: Boolean) {
                     Text(
                         text = if (state.isShiny) "✨ RARE FREQUENCY DETECTED..." else "🔍 IDENTIFYING FREQUENCY...",
                         color = if (state.isShiny) Color(0xFFFFD700) else Color(0xFFE0E1DD),
-                        fontSize = 13.sp,
+                        fontSize = 13.sp * (1f + (scale - 1f) * 0.6f),
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.sp,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -283,7 +283,7 @@ fun WhosThatScene(state: PokedexState.WhosThat, isCompact: Boolean) {
 
 /** The full-colour "It's ...!" reveal scene that follows [WhosThatScene]. */
 @Composable
-fun RevealScene(state: PokedexState.Reveal, isCompact: Boolean) {
+fun RevealScene(state: PokedexState.Reveal, isCompact: Boolean, scale: Float = 1f, spriteBoost: Float = 1f) {
         val formTitle = PokemonFormDetector.formatFormDisplayName(state.pokemon.name)
         val revealTitle = if (state.isShiny) "IT'S A SHINY ${formTitle.uppercase()}!" else "IT'S ${formTitle.uppercase()}!"
         val revealSprite = getPokemonSpriteModel(state.pokemon, state.isShiny)
@@ -361,7 +361,7 @@ fun RevealScene(state: PokedexState.Reveal, isCompact: Boolean) {
                 Text(
                     text = revealTitle,
                     color = Color(0xFFFFDE00),
-                    fontSize = if (isCompact) 22.sp else 26.sp,
+                    fontSize = (if (isCompact) 22.sp else 26.sp) * (1f + (scale - 1f) * 0.6f),
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center,
                     style = androidx.compose.ui.text.TextStyle(
@@ -380,8 +380,8 @@ fun RevealScene(state: PokedexState.Reveal, isCompact: Boolean) {
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 // Centered Full-Color Pokémon Stage (In exact same centered circle as silhouette!)
-                val revealCircleSize = if (isCompact) 200.dp else 240.dp
-                val revealSpriteSize = if (isCompact) 155.dp else 190.dp
+                val revealCircleSize = (if (isCompact) 200.dp else 240.dp) * scale
+                val revealSpriteSize = (if (isCompact) 155.dp else 190.dp) * scale * spriteBoost
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(revealCircleSize)
@@ -396,7 +396,7 @@ fun RevealScene(state: PokedexState.Reveal, isCompact: Boolean) {
                     // Triumphant radiant spotlight glow
                     Box(
                         modifier = Modifier
-                            .size(if (isCompact) 165.dp else 205.dp)
+                            .size((if (isCompact) 165.dp else 205.dp) * scale)
                             .background(
                                 Brush.radialGradient(
                                     colors = listOf(
@@ -446,7 +446,7 @@ fun RevealScene(state: PokedexState.Reveal, isCompact: Boolean) {
                     Text(
                         text = "★ IDENTIFIED: #${"%03d".format(state.pokemon.id)} ${formTitle.uppercase()} ★",
                         color = if (state.isShiny) Color(0xFFFFDE00) else Color(0xFF00FFCC),
-                        fontSize = 13.sp,
+                        fontSize = 13.sp * (1f + (scale - 1f) * 0.6f),
                         fontWeight = FontWeight.Black,
                         letterSpacing = 1.sp,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
