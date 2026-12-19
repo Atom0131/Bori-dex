@@ -39,6 +39,9 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
     private var mediaPlayer: MediaPlayer? = null
     private var activeUtteranceId: String? = null
     private val utteranceCounter = java.util.concurrent.atomic.AtomicLong()
+
+    /** Kill switch for official-IPA delivery (SSML). Falls back to plain respelled text when false. */
+    @Volatile var useIpaSsml: Boolean = true
     private val mainHandler = Handler(Looper.getMainLooper())
     private val dspExecutor = Executors.newSingleThreadExecutor()
 
@@ -279,7 +282,9 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
     }
 
     fun speak(text: String) {
-        val formattedText = PokemonPronunciation.formatForSpeech(text)
+        // IPA names are delivered as SSML <phoneme> tags; every other name still uses its respelling.
+        val formattedText = (if (useIpaSsml) PokemonPronunciation.formatForSpeechSsml(text) else null)
+            ?: PokemonPronunciation.formatForSpeech(text)
         android.util.Log.d("OfflineTTS", "Speaking -> raw: '$text' | formatted: '$formattedText'")
 
         stop()

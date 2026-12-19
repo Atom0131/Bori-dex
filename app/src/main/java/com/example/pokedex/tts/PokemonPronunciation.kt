@@ -11,6 +11,11 @@ object PokemonPronunciation {
     private val multiWordPhrases = mutableListOf<Pair<Pattern, String>>()
     private var isLoaded = false
 
+    // Official IPA (Bulbapedia respelling table) for the names where IPA measurably beats the respelling.
+    // Used only for SSML delivery: <phoneme alphabet="ipa" ph="...">Name</phoneme>.
+    private val ipaMap = mutableMapOf<String, String>()
+    private var ipaPattern: Pattern? = null
+
     // Precompiled regex for rapid word boundary matching
     private val wordPattern = Pattern.compile("(?i)\\b[a-z0-9'-]+\\b")
 
@@ -49,12 +54,36 @@ object PokemonPronunciation {
                 multiWordPhrases.add(Pair(pattern, phonetic))
             }
 
+            loadIpa(context)
             isLoaded = true
             android.util.Log.d("PokemonPronunciation", "Loaded ${pronunciationMap.size} Pokemon pronunciations (${multiWordPhrases.size} multi-word phrases) successfully.")
         } catch (e: Exception) {
             android.util.Log.e("PokemonPronunciation", "Error loading pokemon_pronunciations.json", e)
         }
     }
+
+    private fun loadIpa(context: Context) {
+        try {
+            val text = context.assets.open("pokemon_ipa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val obj = JSONObject(text)
+            val m = mutableMapOf<String, String>()
+            for (k in obj.keys()) m[k.lowercase().trim()] = obj.getString(k).trim()
+            setIpa(m)
+        } catch (e: Exception) {
+            android.util.Log.w("PokemonPronunciation", "No pokemon_ipa.json, IPA delivery disabled: ${e.message}")
+        }
+    }
+
+    private fun setIpa(map: Map<String, String>) {
+        ipaMap.clear()
+        ipaMap.putAll(map)
+        ipaPattern = if (ipaMap.isEmpty()) null else {
+            val alt = ipaMap.keys.sortedByDescending { it.length }.joinToString("|") { Pattern.quote(it) }
+            Pattern.compile("(?i)(?<![A-Za-z0-9'-])(?:$alt)(?![A-Za-z0-9-])")
+        }
+    }
+
+    fun initIpaForTesting(map: Map<String, String>) = setIpa(map)
 
     /**
      * Test initialization method for JVM unit tests
@@ -161,7 +190,29 @@ object PokemonPronunciation {
      * Formats raw text so that the offline speech engine pronounces Pokemon names,
      * punctuation, and flavor text naturally and accurately.
      */
-    fun formatForSpeech(rawText: String): String {
+    fun formatForSpeech(rawText: String): String = formatInternal(rawText, ipaRuns = null)
+
+    /**
+     * SSML variant: names that have an official IPA are delivered with a <phoneme> tag, everything else
+     * is formatted exactly like [formatForSpeech] and XML-escaped. Returns null when the text has no
+     * IPA-backed name, so the caller can speak plain text.
+     */
+    fun formatForSpeechSsml(rawText: String): String? {
+        if (ipaPattern == null) return null
+        val runs = mutableListOf<Pair<String, String>>()
+        val body = formatInternal(rawText, runs)
+        if (runs.isEmpty()) return null
+        var out = body.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        for ((i, run) in runs.withIndex()) {
+            val (name, ipa) = run
+            val tag = "<phoneme alphabet=\"ipa\" ph=\"${ipa.replace("&", "&amp;").replace("\"", "&quot;")}\">" +
+                name.replace("&", "&amp;").replace("<", "&lt;") + "</phoneme>"
+            out = out.replace("$i", tag)
+        }
+        return "<speak>$out</speak>"
+    }
+
+    private fun formatInternal(rawText: String, ipaRuns: MutableList<Pair<String, String>>?): String {
         var text = rawText
 
         // 1. Clean legacy line wraps and formatting inherited from Game Boy entries
@@ -194,6 +245,22 @@ object PokemonPronunciation {
             } else {
                 val titleCased = baseWord.lowercase().replaceFirstChar { it.uppercase() }
                 if (isPoss) "$titleCased's" else titleCased
+            }
+        }
+
+        // 3.4. SSML mode only: protect IPA-backed names behind sentinels (restored as <phoneme> tags by the caller)
+        if (ipaRuns != null) {
+            val pat = ipaPattern
+            if (pat != null) {
+                val m = pat.matcher(text)
+                val sb = StringBuffer()
+                while (m.find()) {
+                    val idx = ipaRuns.size
+                    ipaRuns.add(Pair(m.group(), ipaMap.getValue(m.group().lowercase())))
+                    m.appendReplacement(sb, MatcherQuote("$idx"))
+                }
+                m.appendTail(sb)
+                text = sb.toString()
             }
         }
 
