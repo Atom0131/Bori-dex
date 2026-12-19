@@ -1163,6 +1163,14 @@ object PokemonGameGuideRepository {
 
         if (tokenMatch != null) return finalizeResult(tokenMatch, rawQuery, context)
 
+        // 3.5 Pass 3: full-text search over topic descriptions, locations and instructions
+        // (only reached when no name/alias matched, so it can never displace a precise hit).
+        val bodyTopicName = findTopicByBodyText(q, data)
+        if (bodyTopicName != null) {
+            queryTopic(bodyTopicName.lowercase(), data, edition, mode = GuideSearchMode.EXACT)
+                ?.let { return finalizeResult(it, rawQuery, context) }
+        }
+
         // 4. Helpful General Fallback & Welcome Overview
         val isHelpOverview = q == "help" || q.isBlank()
         val fallbackIcon = if (isHelpOverview) "master-ball.png" else resolveItemIconAsset(rawQuery, context = context)
@@ -1185,6 +1193,38 @@ object PokemonGameGuideRepository {
             spokenAdvice = "In Pokémon $edition, you can browse all 13 strategy domains, check all 27 Poké Balls and the best Master Ball target Pokémon, or search for any item, obstacle, dungeon puzzle, or legendary encounter.",
             itemIconAsset = fallbackIcon
         )
+    }
+
+    /** Best topic whose name/description/location/instructions contain the query's meaningful words, or null. */
+    internal fun findTopicByBodyText(q: String, data: JSONObject?): String? {
+        val topicsObj = data?.optJSONObject("topics") ?: return null
+        val qTokens = normalizeForSearch(q).split(" ").filter { it.length >= 4 && !GUIDE_STOP_WORDS.contains(it) }.distinct()
+        if (qTokens.isEmpty()) return null
+        val need = minOf(2, qTokens.size)
+        var best: String? = null
+        var bestScore = 0
+        val keys = topicsObj.keys()
+        while (keys.hasNext()) {
+            val topic = topicsObj.getJSONObject(keys.next())
+            val sb = StringBuilder()
+            sb.append(topic.optString("name")).append(' ').append(topic.optString("description")).append(' ')
+                .append(topic.optString("generalLocation")).append(' ').append(topic.optString("generalInstructions"))
+            val versions = topic.optJSONObject("versions")
+            if (versions != null) {
+                val vk = versions.keys()
+                while (vk.hasNext()) {
+                    val v = versions.optJSONObject(vk.next()) ?: continue
+                    sb.append(' ').append(v.optString("location")).append(' ').append(v.optString("instructions"))
+                }
+            }
+            val words = normalizeForSearch(sb.toString()).split(" ").toHashSet()
+            val score = qTokens.count { it in words }
+            if (score >= need && score > bestScore) {
+                bestScore = score
+                best = topic.optString("name")
+            }
+        }
+        return best
     }
 
     private fun finalizeResult(matched: GuideQueryResult, rawQuery: String, context: Context?): GuideQueryResult {
