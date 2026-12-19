@@ -21,7 +21,9 @@ enum class PokemonRegion(
 
     fun matches(pokemon: PokemonEntity): Boolean {
         if (this == POKEMON_GO) {
+            // Form records no longer carry a copied base-species "GO" entry, so recognise GO forms by name.
             return pokemon.pokedexEntries.contains("\"GO\"", ignoreCase = true) ||
+                   (pokemon.id > 1025 && GO_FORM_REGEX.containsMatchIn(pokemon.name)) ||
                    PokemonGoCostumeRepository.getCostumesForPokemon(pokemon.id).isNotEmpty()
         }
         if (this == COSTUMES) {
@@ -44,6 +46,8 @@ enum class PokemonRegion(
     }
 
     companion object {
+        private val GO_FORM_REGEX = Regex("-(alola|galar|hisui|paldea|mega|gmax|primal)(-|$)")
+
         fun fromQuery(query: String): PokemonRegion? {
             val q = query.trim().lowercase()
             if (q.isBlank()) return null
