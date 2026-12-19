@@ -71,6 +71,7 @@ import com.example.pokedex.data.PokedexDatabase
 import com.example.pokedex.data.PokemonEntity
 import com.example.pokedex.data.PokemonNameMatcher
 import com.example.pokedex.data.PokemonTypeEffectiveness
+import com.example.pokedex.data.getCanonicalId
 import com.example.pokedex.tts.OfflineTTS
 import com.example.pokedex.tts.VoiceProfile
 import com.example.pokedex.ui.getColorForType
@@ -501,13 +502,14 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
         val filter = IntentFilter(ACTION_OVERLAY_CONTROL)
-        if (Build.VERSION.SDK_INT >= 33) {
-            // Exported only in debug builds so adb test scripts can drive the overlay.
-            val flag = if (com.example.pokedex.BuildConfig.DEBUG) Context.RECEIVER_EXPORTED else Context.RECEIVER_NOT_EXPORTED
-            registerReceiver(controlReceiver, filter, flag)
+        // Exported only in debug builds so adb test scripts can drive the overlay.
+        // ContextCompat applies the not-exported protection on API 24-32 too.
+        val flag = if (com.example.pokedex.BuildConfig.DEBUG) {
+            androidx.core.content.ContextCompat.RECEIVER_EXPORTED
         } else {
-            registerReceiver(controlReceiver, filter)
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
         }
+        androidx.core.content.ContextCompat.registerReceiver(this, controlReceiver, filter, flag)
 
         serviceScope.launch(Dispatchers.IO) {
             try {
@@ -738,7 +740,9 @@ class PokedexOverlayAccessibilityService : AccessibilityService() {
 
         serviceScope.launch(Dispatchers.IO) {
             val dao = PokedexDatabase.getDatabase(applicationContext).pokemonDao()
-            val baseId = pokemon.id
+            // A locked form (id > 1025) must resolve to its base species, or the picker
+            // would list only that one form.
+            val baseId = pokemon.getCanonicalId(_allPokemon.value)
             val baseEntity = dao.getPokemonById(baseId) ?: pokemon
             val formNames = baseEntity.forms.split(",").map { it.trim() }.filter { it.isNotEmpty() }
             val forms = if (formNames.isNotEmpty()) {

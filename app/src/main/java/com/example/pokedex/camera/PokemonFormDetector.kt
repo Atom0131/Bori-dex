@@ -550,7 +550,7 @@ object PokemonFormDetector {
         for (suffix in DEFAULT_FORM_SUFFIXES) {
             if (lower.endsWith(suffix)) {
                 val base = lower.removeSuffix(suffix)
-                return EXACT_FORM_DISPLAY_NAMES[base] ?: base.replaceFirstChar { it.uppercase() }
+                return EXACT_FORM_DISPLAY_NAMES[base] ?: formatFormDisplayName(base)
             }
         }
 

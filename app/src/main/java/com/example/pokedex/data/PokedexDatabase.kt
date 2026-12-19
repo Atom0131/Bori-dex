@@ -25,7 +25,8 @@ abstract class PokedexDatabase : RoomDatabase() {
             appContext = context.applicationContext
             PokemonMapHabitatRepository.init(context.applicationContext)
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
+                // Re-check inside the lock: another thread may have built it while we waited.
+                INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     PokedexDatabase::class.java,
                     "pokedex_database"
@@ -33,21 +34,23 @@ abstract class PokedexDatabase : RoomDatabase() {
                 .fallbackToDestructiveMigration()
                 .addCallback(PokedexDatabaseCallback())
                 .build()
-                INSTANCE = instance
-                instance
+                .also { INSTANCE = it }
             }
         }
+
+        const val ASSET_DATA_VERSION = 14
 
         fun syncAssetDataIfNeeded(context: Context, dao: PokemonDao) {
             val prefs = context.getSharedPreferences("pokedex_prefs", Context.MODE_PRIVATE)
             val currentSyncVersion = prefs.getInt("pokemon_data_asset_version", 0)
-            if (currentSyncVersion < 14) {
+            if (currentSyncVersion < ASSET_DATA_VERSION) {
                 syncAssetData(context, dao)
             }
         }
 
-        fun syncAssetData(context: Context, dao: PokemonDao) {
-            try {
+        /** Returns true only when the data was read and written; the version pref is set only then. */
+        fun syncAssetData(context: Context, dao: PokemonDao): Boolean {
+            return try {
                 val inputStream = context.applicationContext.assets.open("pokemon_data.json")
                 val reader = InputStreamReader(inputStream)
                 val jsonString = reader.readText()
@@ -88,10 +91,12 @@ abstract class PokedexDatabase : RoomDatabase() {
                     )
                 }
                 dao.insertAll(pokemonList)
-                context.getSharedPreferences("pokedex_prefs", Context.MODE_PRIVATE).edit().putInt("pokemon_data_asset_version", 14).apply()
+                context.getSharedPreferences("pokedex_prefs", Context.MODE_PRIVATE).edit().putInt("pokemon_data_asset_version", ASSET_DATA_VERSION).apply()
                 android.util.Log.d("PokedexDatabase", "Successfully synced ${pokemonList.size} Pokemon entries to database.")
+                true
             } catch (e: Exception) {
                 android.util.Log.e("PokedexDatabase", "Error syncing asset data to database", e)
+                false
             }
         }
     }

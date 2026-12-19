@@ -76,6 +76,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         )
+        sharedViewModel.onCoverSessionTimedOut = {
+            runOnUiThread {
+                foldableController.closeCoverSession("Cover session timed out after 5 minutes.")
+            }
+        }
         foldableController.initialize()
 
         renderPokedexContent()
@@ -164,6 +169,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (::sharedViewModel.isInitialized) {
+            sharedViewModel.onCoverSessionTimedOut = null
+        }
         if (::foldableController.isInitialized) {
             foldableController.onDestroy()
         }

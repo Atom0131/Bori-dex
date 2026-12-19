@@ -16,6 +16,7 @@ import com.example.pokedex.tts.PokemonSoundPlayer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import android.graphics.Bitmap
@@ -80,13 +81,19 @@ class PokedexViewModel(
     private val _dspEnabled = MutableStateFlow(prefs.getBoolean("dsp_enabled", true))
     val dspEnabled: StateFlow<Boolean> = _dspEnabled.asStateFlow()
 
+    // Old builds stored profile defaults (pitch 0.90/1.18, speed 1.0) as if they were user choices.
+    // Those legacy values are reset once; afterwards a saved value is always the user's own.
+    private val voicePrefsMigrated = prefs.getBoolean("voice_prefs_migrated", false)
     private val savedPitch = prefs.getFloat("voice_pitch", -1f)
-    private val initialPitch = if (savedPitch <= 0f || savedPitch == 0.90f || savedPitch == 1.18f) _voiceProfile.value.defaultPitch else savedPitch
+    private val initialPitch = if (savedPitch <= 0f || (!voicePrefsMigrated && (savedPitch == 0.90f || savedPitch == 1.18f))) _voiceProfile.value.defaultPitch else savedPitch
     private val _voicePitch = MutableStateFlow(initialPitch)
     val voicePitch: StateFlow<Float> = _voicePitch.asStateFlow()
 
     private val savedSpeed = prefs.getFloat("voice_speed", -1f)
-    private val initialSpeed = if (savedSpeed <= 0f || savedSpeed == 1.0f) _voiceProfile.value.defaultSpeed else savedSpeed
+    private val initialSpeed = if (savedSpeed <= 0f || (!voicePrefsMigrated && savedSpeed == 1.0f)) _voiceProfile.value.defaultSpeed else savedSpeed
+    init {
+        if (!voicePrefsMigrated) prefs.edit().putBoolean("voice_prefs_migrated", true).apply()
+    }
     private val _voiceSpeed = MutableStateFlow(initialSpeed)
     val voiceSpeed: StateFlow<Float> = _voiceSpeed.asStateFlow()
 
@@ -246,6 +253,9 @@ class PokedexViewModel(
     private var coverSessionLastInteractionMs: Long = 0L
     private var coverTimeoutJob: Job? = null
 
+    /** Closes the cover session; set by MainActivity. Lets the monitor start for restored sessions too. */
+    var onCoverSessionTimedOut: (() -> Unit)? = null
+
     fun setFoldModeEnabled(enabled: Boolean) {
         _foldModeEnabled.value = enabled
         prefs.edit().putBoolean("fold_mode_enabled", enabled).apply()
@@ -287,6 +297,12 @@ class PokedexViewModel(
             if (coverSessionLastInteractionMs <= 0L) {
                 coverSessionLastInteractionMs = System.currentTimeMillis()
             }
+            // Sessions restored at launch never go through the toggle buttons, so start the
+            // idle monitor here whenever a backend is live and none is running.
+            val handler = onCoverSessionTimedOut
+            if (handler != null && coverTimeoutJob?.isActive != true) {
+                startCoverTimeoutMonitor(handler)
+            }
         } else {
             coverSessionLastInteractionMs = 0L
             coverTimeoutJob?.cancel()
@@ -298,8 +314,12 @@ class PokedexViewModel(
         coverSessionLastInteractionMs = System.currentTimeMillis()
         coverTimeoutJob?.cancel()
         coverTimeoutJob = viewModelScope.launch {
-            while (isActive && _activeCoverBackend.value != ActiveCoverBackend.NONE) {
+            // The backend is set asynchronously after startCoverSession() returns, so it is
+            // still NONE when this monitor starts. updateFoldableHardwareState() resets the
+            // interaction time to 0 and cancels this job when the session really ends.
+            while (isActive) {
                 delay(15_000L)
+                if (coverSessionLastInteractionMs <= 0L) break
                 if (FoldableDecisionHelper.isSessionTimedOut(
                         lastInteractionMs = coverSessionLastInteractionMs,
                         nowMs = System.currentTimeMillis()
@@ -417,6 +437,8 @@ class PokedexViewModel(
         _guideQuery.value = q
         guideSearchJob?.cancel()
         if (q.isBlank()) {
+            guideQueryJob?.cancel()
+            _isGuideSearching.value = false
             _guideResult.value = null
             return
         }
@@ -441,11 +463,20 @@ class PokedexViewModel(
         guideQueryJob?.cancel()
         guideQueryJob = viewModelScope.launch {
             // Guide index is ~0.9 MB of JSON: parse/query off the UI thread.
-            val offlineResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                PokemonGameGuideRepository.queryGuide(q, ed, getApplication())
+            try {
+                val offlineResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    PokemonGameGuideRepository.queryGuide(q, ed, getApplication())
+                }
+                _guideResult.value = offlineResult
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("PokedexViewModel", "Guide query failed for '$q'", e)
+                _guideResult.value = null
+            } finally {
+                // A cancelled search was replaced by a newer one that owns the flag.
+                if (guideQueryJob === coroutineContext[Job]) _isGuideSearching.value = false
             }
-            _guideResult.value = offlineResult
-            _isGuideSearching.value = false
         }
     }
 
@@ -529,9 +560,11 @@ class PokedexViewModel(
         }
     }
 
+    private val combiningMarksRegex = Regex("\\p{InCombiningDiacriticalMarks}+")
+
     private fun normalizeSearchString(text: String): String {
         return java.text.Normalizer.normalize(text.lowercase().trim(), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+            .replace(combiningMarksRegex, "")
             .replace(".", "")
             .replace("'", "")
             .replace("’", "")
@@ -596,8 +629,8 @@ class PokedexViewModel(
             }
         }
         result
-    }.stateIn(
-        viewModelScope, 
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(
+        viewModelScope,
         kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000), 
         emptyList()
     )
@@ -689,9 +722,9 @@ class PokedexViewModel(
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val sampleBulbasaur = pokemonDao.getPokemonById(1)
             val hasGoLore = sampleBulbasaur?.pokedexEntries?.contains("\"GO\"") == true
-            if (assetVersion < 14 || !hasGoLore) {
+            if (assetVersion < PokedexDatabase.ASSET_DATA_VERSION || !hasGoLore) {
+                // syncAssetData stamps the version pref itself, and only when it succeeds.
                 PokedexDatabase.syncAssetData(getApplication(), pokemonDao)
-                prefs.edit().putInt("pokemon_data_asset_version", 14).apply()
             }
         }
         
@@ -858,11 +891,18 @@ class PokedexViewModel(
 
         // Ensure the active region filter includes the selected Pokemon
         val curRegion = _selectedRegion.value
-        if (curRegion != null && !curRegion.matches(pokemon)) {
-            val matchingRegion = com.example.pokedex.data.PokemonRegion.values().firstOrNull { 
-                it != com.example.pokedex.data.PokemonRegion.POKEMON_GO && 
-                it != com.example.pokedex.data.PokemonRegion.COSTUMES && 
-                it.matches(pokemon) 
+        // Forms (id > 1025) have no debut region of their own and would default to Kanto,
+        // so test the region against the form's base species instead.
+        val regionProbe = if (pokemon.id > 1025) {
+            val all = _pokemonList.value
+            val baseId = pokemon.getCanonicalId(all)
+            all.firstOrNull { it.id == baseId } ?: pokemon
+        } else pokemon
+        if (curRegion != null && !curRegion.matches(pokemon) && !curRegion.matches(regionProbe)) {
+            val matchingRegion = com.example.pokedex.data.PokemonRegion.values().firstOrNull {
+                it != com.example.pokedex.data.PokemonRegion.POKEMON_GO &&
+                it != com.example.pokedex.data.PokemonRegion.COSTUMES &&
+                it.matches(regionProbe)
             }
             selectRegion(matchingRegion)
         }
@@ -1160,6 +1200,9 @@ class PokedexViewModel(
             return
         }
         
+        // A gallery photo is being analyzed: live camera frames must not lock or cancel it.
+        if (activeGalleryRunId != 0) return
+
         // Skip frames during the quick initial settling period
         if (System.currentTimeMillis() < scanSettlingUntil) {
             _scanStatusText.value = "FOCUSING..."
@@ -1518,10 +1561,16 @@ class PokedexViewModel(
         }
     }
 
+    // Non-zero while a gallery analysis owns the Scanning state; see onImageAnalyzed().
+    @Volatile private var activeGalleryRunId = 0
+    private var galleryRunCounter = 0
+
     fun analyzeGalleryImage(rawBitmap: Bitmap) {
         scanningJob?.cancel()
         tts.stop()
         _isSpeaking.value = false
+        val galleryRunId = ++galleryRunCounter
+        activeGalleryRunId = galleryRunId
 
         _uiState.value = PokedexState.Scanning
         _scanStatusText.value = "ANALYZING IMAGE..."
@@ -1718,11 +1767,14 @@ class PokedexViewModel(
                     _scanStatusText.value = "NO POKÉMON FOUND"
                     _uiState.value = PokedexState.Error("NO POKÉMON FOUND")
                 }
+            } finally {
+                if (activeGalleryRunId == galleryRunId) activeGalleryRunId = 0
             }
         }
     }
 
     fun resetState() {
+        activeGalleryRunId = 0
         consensusJob?.cancel()
         consensusJob = null
         scanningJob?.cancel()

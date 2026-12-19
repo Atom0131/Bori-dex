@@ -3222,12 +3222,16 @@ fun PokedexList(
 
 
 
+        val listScope = rememberCoroutineScope()
+        val showScrollToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 3 } }
+
+        Box(modifier = Modifier.weight(1f)) {
         LazyColumn(
 
             state = listState,
 
             modifier = Modifier
-                .weight(1f)
+                .fillMaxSize()
                 .graphicsLayer { alpha = listAlpha }
 
         ) {
@@ -3327,6 +3331,20 @@ fun PokedexList(
 
             }
 
+        }
+
+            if (showScrollToTop) {
+                androidx.compose.material3.SmallFloatingActionButton(
+                    onClick = { listScope.launch { listState.animateScrollToItem(0) } },
+                    containerColor = Color(0xFF00FFCC),
+                    contentColor = Color.Black,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(12.dp)
+                ) {
+                    Text("▲", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
 
     }
@@ -6648,8 +6666,12 @@ fun PokedexScreen(
         )
         val isCoverSessionLive = isFoldFeatureActive && activeCoverBackend != ActiveCoverBackend.NONE
 
+        // Auto-select the first entry once per wide layout, not on every later search/filter
+        // change (selecting clears the search query).
+        var wideAutoSelected by remember(isWide) { mutableStateOf(false) }
         LaunchedEffect(isWide, filteredPokemonList) {
-            if (isWide && filteredPokemonList.isNotEmpty() && uiState is PokedexState.Idle) {
+            if (isWide && !wideAutoSelected && filteredPokemonList.isNotEmpty() && uiState is PokedexState.Idle) {
+                wideAutoSelected = true
                 viewModel.selectPokemon(
                     pokemon = filteredPokemonList.first(),
                     autoSpeak = false,

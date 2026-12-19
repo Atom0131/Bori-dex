@@ -29,6 +29,12 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
     private var currentProfile: VoiceProfile = VoiceProfile.ORIGINAL_90S_MALE
     private var customVoiceName: String? = null
     private var dspEnabled: Boolean = true
+    private var usingExplicitEngine = false
+    private var progressListener: UtteranceProgressListener? = null
+
+    private companion object {
+        const val GOOGLE_TTS_ENGINE = "com.google.android.tts"
+    }
 
     private var mediaPlayer: MediaPlayer? = null
     private var activeUtteranceId: String? = null
@@ -51,14 +57,7 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
             context.cacheDir.listFiles { f -> f.name.startsWith("DEXTER_FILE_") && f.name.endsWith(".wav") }
                 ?.forEach { it.delete() }
         } catch (_: Exception) {}
-        val googleEngine = "com.google.android.tts"
-        tts = try {
-            TextToSpeech(context, this, googleEngine)
-        } catch (e: Exception) {
-            TextToSpeech(context, this)
-        }
-
-        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+        progressListener = object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 if (utteranceId != null && !utteranceId.startsWith("DEXTER_FILE_")) {
                     mainHandler.post { onSpeakingStateChanged?.invoke(true) }
@@ -108,7 +107,23 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
             override fun onError(utteranceId: String?) {
                 mainHandler.post { onSpeakingStateChanged?.invoke(false) }
             }
-        })
+        }
+        createEngine(GOOGLE_TTS_ENGINE)
+    }
+
+    private fun createEngine(engine: String?) {
+        usingExplicitEngine = engine != null
+        tts = try {
+            if (engine != null) TextToSpeech(context, this, engine) else TextToSpeech(context, this)
+        } catch (e: Exception) {
+            if (engine != null) {
+                usingExplicitEngine = false
+                TextToSpeech(context, this)
+            } else {
+                null
+            }
+        }
+        tts?.setOnUtteranceProgressListener(progressListener)
     }
 
     override fun onInit(status: Int) {
@@ -120,6 +135,17 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
                 speak(it)
                 pendingText = null
             }
+        } else if (usingExplicitEngine) {
+            // TextToSpeech() does not throw when the requested engine is missing; it reports
+            // ERROR here instead. Retry once with the device's default engine.
+            android.util.Log.w("OfflineTTS", "Google TTS init failed ($status), falling back to default engine")
+            mainHandler.post {
+                try { tts?.shutdown() } catch (_: Exception) {}
+                tts = null
+                createEngine(null)
+            }
+        } else {
+            android.util.Log.e("OfflineTTS", "Default TTS engine init failed ($status)")
         }
     }
 

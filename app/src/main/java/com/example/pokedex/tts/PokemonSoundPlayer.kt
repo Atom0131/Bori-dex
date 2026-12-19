@@ -5,6 +5,8 @@ import android.media.MediaPlayer
 import android.util.Log
 import com.example.pokedex.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -14,6 +16,8 @@ import java.net.URL
 object PokemonSoundPlayer {
     private const val TAG = "PokemonSoundPlayer"
     private var activePlayer: MediaPlayer? = null
+    // One download at a time, so two callers for the same id never share the .tmp file.
+    private val downloadLock = Mutex()
 
     /**
      * Plays the authentic 1997 4Kids anime "Who's That Pokémon?!" fanfare and kids' shout.
@@ -51,7 +55,8 @@ object PokemonSoundPlayer {
             if (!criesDir.exists()) criesDir.mkdirs()
             val cryFile = File(criesDir, "$pokemonId.ogg")
 
-            // Download and cache if missing or empty
+            // Download and cache if missing or empty (re-checked inside the lock)
+            downloadLock.withLock {
             if (!cryFile.exists() || cryFile.length() < 100) {
                 try {
                     val cryUrl = "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/$pokemonId.ogg"
@@ -84,6 +89,7 @@ object PokemonSoundPlayer {
                 } catch (e: Exception) {
                     Log.w(TAG, "Error caching cry for #$pokemonId: ${e.message}")
                 }
+            }
             }
 
             if (cryFile.exists() && cryFile.length() > 100) {
@@ -123,8 +129,11 @@ object PokemonSoundPlayer {
     fun stop() {
         try {
             activePlayer?.let {
-                if (it.isPlaying) it.stop()
-                it.release()
+                try {
+                    if (it.isPlaying) it.stop()
+                } finally {
+                    it.release()
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error stopping sound player: ${e.message}", e)
