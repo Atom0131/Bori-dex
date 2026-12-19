@@ -14,6 +14,7 @@ android {
         targetSdk = 36
         versionCode = 23
         versionName = "2.0.6"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Stable signing key for release builds. CI passes these via environment variables

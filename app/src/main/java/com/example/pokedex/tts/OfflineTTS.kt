@@ -38,6 +38,7 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
 
     private var mediaPlayer: MediaPlayer? = null
     private var activeUtteranceId: String? = null
+    private val utteranceCounter = java.util.concurrent.atomic.AtomicLong()
     private val mainHandler = Handler(Looper.getMainLooper())
     private val dspExecutor = Executors.newSingleThreadExecutor()
 
@@ -105,6 +106,7 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
 
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
+                android.util.Log.w("OfflineTTS", "TTS synthesis error for utterance $utteranceId")
                 mainHandler.post { onSpeakingStateChanged?.invoke(false) }
             }
         }
@@ -234,7 +236,10 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
         tts?.setSpeechRate(currentSpeed)
         tts?.setPitch(currentPitch)
 
-        val voices = tts?.voices ?: emptySet()
+        // Deterministic order: local (offline) voices first, then by name. Google exposes both
+        // "en-us-x-iom-network" and "en-us-x-iom-local"; picking whichever the Set listed first made the
+        // voice (and how names are pronounced) flip between runs and when connectivity changed.
+        val voices = (tts?.voices ?: emptySet()).sortedWith(compareBy<Voice>({ it.isNetworkConnectionRequired }, { it.name }))
         val targetVoice: Voice? = when (currentProfile) {
             VoiceProfile.ORIGINAL_90S_MALE -> {
                 // Priority 1: US English tenor/crisp male voice (iom or cfl), falling back to tpd
@@ -284,7 +289,7 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
             return
         }
 
-        val utteranceId = "DEXTER_FILE_${System.currentTimeMillis()}"
+        val utteranceId = "DEXTER_FILE_${utteranceCounter.incrementAndGet()}"
         activeUtteranceId = utteranceId
 
         if (dspEnabled) {
@@ -295,13 +300,13 @@ class OfflineTTS(private val context: Context) : TextToSpeech.OnInitListener {
             val synthResult = tts?.synthesizeToFile(formattedText, params, utteranceRawFile, utteranceId)
             if (synthResult != TextToSpeech.SUCCESS) {
                 android.util.Log.w("OfflineTTS", "synthesizeToFile returned $synthResult, falling back to direct tts.speak")
-                val fallbackId = "DEXTER_FALLBACK_${System.currentTimeMillis()}"
+                val fallbackId = "DEXTER_FALLBACK_${utteranceCounter.incrementAndGet()}"
                 activeUtteranceId = fallbackId
                 tts?.speak(formattedText, TextToSpeech.QUEUE_FLUSH, null, fallbackId)
             }
         } else {
             // Direct playback for high-end voices without DSP overhead
-            val directId = "DEXTER_DIRECT_${System.currentTimeMillis()}"
+            val directId = "DEXTER_DIRECT_${utteranceCounter.incrementAndGet()}"
             activeUtteranceId = directId
             tts?.speak(formattedText, TextToSpeech.QUEUE_FLUSH, null, directId)
         }
