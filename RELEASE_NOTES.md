@@ -1,3 +1,19 @@
+# 🚀 Release Notes - Bori-dex v2.0.7 (Build 24)
+**Platform:** Android 7.0+ (API 24–36) · **Binary:** `Bori-dex-v2.0.7.apk`
+
+### What's New in v2.0.7
+- **Every form has its own Pokédex entry:** 270 forms (Hisuian, Alolan, Galarian, Paldean, Megas, Gigantamax, Rotom, Deoxys and more) now carry their own per-game entries from Bulbapedia. Hisuian Typhlosion no longer shows the Paldea text. 56 forms with no separate in-game entry (Totems, caps, Minior colours, Koraidon/Miraidon modes) still use the base text. Pokémon GO region filter now recognises forms by name.
+- **Steadier voice:** the voice pick is now deterministic (local Google voice first) so names no longer flip between right and wrong; unique utterance ids and error logging added. Official IPA pronunciations for 95 names where they beat the respelling (Mew, Wurmple, Hawlucha, Regirock, Pidgeotto…).
+- **Real item art in guides:** 847 genuine PokéAPI item sprites (was 231): Mega Stones, fossils, orbs, bikes, tickets and more, with a stricter word-boundary icon match.
+- **Guide search goes deeper:** if names don't match, search now looks through topic descriptions, locations and instructions.
+- **Dev tooling:** audio audit harness for all 1,351 names, form-entry and scanner-dataset audit scripts, new unit tests.
+
+### Known / not in this release
+- Scanner model is unchanged (no retrain yet); real-photo data collection is the next step.
+- IPA delivery validated on the emulator voice only; Fold voice check pending.
+
+---
+
 # 🚀 Release Notes - Bori-dex v2.0.4 (Build 21)
 **Release Date:** November 13, 2026  
 **Platform:** Android 7.0+ (API 24–36)  
