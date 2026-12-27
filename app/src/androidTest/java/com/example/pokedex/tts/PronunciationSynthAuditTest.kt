@@ -37,6 +37,7 @@ class PronunciationSynthAuditTest {
 
         val voices = engine.voices ?: emptySet()
         val us = voices.filter { it.locale.language == "en" && it.locale.country == "US" }
+            .sortedWith(compareBy<Voice>({ it.isNetworkConnectionRequired }, { it.name })) // same order as OfflineTTS: local first, stable
         // Mirror OfflineTTS ORIGINAL_90S_MALE preference (iom, cfl, tpd) so the audit hears what the user hears.
         val forced = InstrumentationRegistry.getArguments().getString("voice")
         val voice: Voice? = (if (forced != null) voices.firstOrNull { it.name == forced } else null)
