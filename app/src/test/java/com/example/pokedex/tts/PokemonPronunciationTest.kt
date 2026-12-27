@@ -172,7 +172,7 @@ class PokemonPronunciationTest {
         assertEquals("Therian Forme Enamorus", PokemonPronunciation.formatForSpeech(PokemonFormDetector.formatFormDisplayName("enamorus-therian")))
 
         assertEquals("Giratina", PokemonFormDetector.formatFormDisplayName("giratina-altered"))
-        assertEquals("Geerateena", PokemonPronunciation.formatForSpeech(PokemonFormDetector.formatFormDisplayName("giratina-altered")))
+        assertEquals("Ji rah tee nah", PokemonPronunciation.formatForSpeech(PokemonFormDetector.formatFormDisplayName("giratina-altered")))
 
         assertEquals("Bloodmoon Ursaluna", PokemonFormDetector.formatFormDisplayName("ursaluna-bloodmoon"))
         assertEquals("Bloodmoon Ursaloona", PokemonPronunciation.formatForSpeech(PokemonFormDetector.formatFormDisplayName("ursaluna-bloodmoon")))
