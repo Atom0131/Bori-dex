@@ -6096,7 +6096,9 @@
     "evolvesTo": [
       "mr-rime"
     ],
-    "forms": [],
+    "forms": [
+      "mr-mime-galar"
+    ],
     "pokedexEntries": {
       "Red": "If interrupted while it is miming, it will slap around the offender with its broad hands.",
       "Blue": "If interrupted while it is miming, it will slap around the offender with its broad hands.",
@@ -17308,7 +17310,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/386.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/386.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "deoxys-attack",
+      "deoxys-defense",
+      "deoxys-speed"
+    ],
     "pokedexEntries": {
       "Ruby": "The DNA of a space virus underwent a sudden mutation upon exposure to a laser beam and resulted in deoxys. The crystalline organ on this Pokemon's chest appears to be its brain.",
       "Sapphire": "Deoxys emerged from a virus that came from space. It is highly intelligent and wields psychokinetic powers. This Pokemon shoots lasers from the crystalline organ on its chest.",
@@ -18237,7 +18243,10 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/413.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/413.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "wormadam-sandy",
+      "wormadam-trash"
+    ],
     "pokedexEntries": {
       "Diamond": "When Burmy evolved, its cloak became a part of this Pokemon's body. The cloak is never shed.",
       "Pearl": "Its appearance changes depending on where it evolved. The materials on hand become a part of its body.",
@@ -20890,7 +20899,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/487.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/487.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "giratina-origin"
+    ],
     "pokedexEntries": {
       "Diamond": "A Pokemon that is said to live in a world on the reverse side of ours. It appears in an ancient cemetery.",
       "Pearl": "A Pokemon that is said to live in a world on the reverse side of ours. It appears in an ancient cemetery.",
@@ -21052,7 +21063,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/492.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/492.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "shaymin-sky"
+    ],
     "pokedexEntries": {
       "Diamond": "It lives in flower patches and avoids detection by curling up to look like a flowering plant.",
       "Pearl": "It can dissolve toxins in the air to instantly transform ruined land into a lush field of flowers.",
@@ -22757,7 +22770,10 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/550.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/550.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "basculin-blue-striped",
+      "basculin-white-striped"
+    ],
     "pokedexEntries": {
       "Black": "Red and blue Basculin get along so poorly, they'll start fighting instantly. These Pokemon are very hostile.",
       "White": "Red and blue Basculin usually do not get along, but sometimes members of one school mingle with the other's school.",
@@ -22920,7 +22936,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/555.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/555.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "darmanitan-galar-standard",
+      "darmanitan-galar-zen",
+      "darmanitan-zen"
+    ],
     "pokedexEntries": {
       "Black": "Its internal fire burns at 2,500° F, making enough power that it can destroy a dump truck with one punch.",
       "White": "When weakened in battle, it transforms into a stone statue. Then it sharpens its mind and fights on mentally.",
@@ -25515,7 +25535,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/641.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/641.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "tornadus-therian"
+    ],
     "pokedexEntries": {
       "Black": "The lower half of its body is wrapped in a cloud of energy. It zooms through the sky at 200 mph.",
       "White": "Tornadus expels massive energy from its tail, causing severe storms. Its power is great enough to blow houses away.",
@@ -25542,7 +25564,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/642.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/642.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "thundurus-therian"
+    ],
     "pokedexEntries": {
       "Black": "Countless charred remains mar the landscape of places through which Thundurus has passed.",
       "White": "The spikes on its tail discharge immense bolts of lightning. It flies around the Unova region firing off lightning bolts.",
@@ -25625,7 +25649,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/645.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/645.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "landorus-therian"
+    ],
     "pokedexEntries": {
       "Black": "Lands visited by Landorus grant such bountiful crops that it has been hailed as \"The Guardian of the Fields.\"",
       "White": "The energy that comes pouring from its tail increases the nutrition in the soil, making crops grow to great size.",
@@ -25683,7 +25709,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/647.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/647.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "keldeo-resolute"
+    ],
     "pokedexEntries": {
       "Black": "By blasting water from its hooves, it can glide across water. It excels at using leg moves while battling.",
       "White": "It crosses the world, running over the surfaces of oceans and rivers. It appears at scenic waterfronts.",
@@ -25711,7 +25739,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/648.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/648.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "meloetta-pirouette"
+    ],
     "pokedexEntries": {
       "Y": "Its melodies are sung with a special vocalization method that can control the feelings of those who hear it.",
       "Black": "Its melodies are sung with a special vocalization method that can control the feelings of those who hear it.",
@@ -26215,7 +26245,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/668.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/668.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "pyroar-mega"
+    ],
     "pokedexEntries": {
       "X": "The male with the largest mane of fire is the leader of the pride.",
       "Y": "With fiery breath of more than 10,000 degrees Fahrenheit, they viciously threaten any challenger. The females protect the pride's cubs.",
@@ -26472,7 +26504,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/678.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/678.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "meowstic-female",
+      "meowstic-female-mega",
+      "meowstic-male-mega"
+    ],
     "pokedexEntries": {
       "X": "When in danger, it raises its ears and releases enough psychic power to grind a 10-ton truck into dust.",
       "Y": "The eyeball patterns on the interior of its ears emit psychic energy. It keeps the patterns tightly covered because that power is too immense.",
@@ -26548,7 +26584,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/681.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/681.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "aegislash-blade"
+    ],
     "pokedexEntries": {
       "X": "Generations of kings were attended by these Pokemon, which used their spectral power to manipulate and control people and Pokemon.",
       "Y": "Apparently, it can detect the innate qualities of leadership. According to legend, whoever it recognizes is destined to become king.",
@@ -27340,7 +27378,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/710.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/710.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "pumpkaboo-large",
+      "pumpkaboo-small",
+      "pumpkaboo-super"
+    ],
     "pokedexEntries": {
       "X": "The pumpkin body is inhabited by a spirit trapped in this world. As the sun sets, it becomes restless and active.",
       "Y": "It is said to carry wandering spirits to the place where they belong so they can move on.",
@@ -27364,7 +27406,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/711.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/711.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "gourgeist-large",
+      "gourgeist-small",
+      "gourgeist-super"
+    ],
     "pokedexEntries": {
       "X": "Singing in eerie voices, they wander town streets on the night of the new moon. Anyone who hears their song is cursed.",
       "Y": "It enwraps its prey in its hairlike arms. It sings joyfully as it observes the suffering of its prey.",
@@ -27540,7 +27586,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/718.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/718.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "zygarde-10",
+      "zygarde-10-power-construct",
+      "zygarde-50-power-construct",
+      "zygarde-complete",
+      "zygarde-mega"
+    ],
     "pokedexEntries": {
       "X": "When the Kalos region's ecosystem falls into disarray, it appears and reveals its secret power.",
       "Y": "It's hypothesized that it's monitoring those who destroy the ecosystem from deep in the cave where it lives.",
@@ -28113,7 +28165,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/741.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/741.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "oricorio-pau",
+      "oricorio-pom-pom",
+      "oricorio-sensu"
+    ],
     "pokedexEntries": {
       "Sun": "It beats its wings together to create fire. As it moves in the steps of its beautiful dance, it bathes opponents in intense flames.",
       "Moon": "This Oricorio has sipped red nectar. Its passionate dance moves cause its enemies to combust in both body and mind.",
@@ -28215,7 +28271,10 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/745.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/745.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "lycanroc-dusk",
+      "lycanroc-midnight"
+    ],
     "pokedexEntries": {
       "Sun": "Its quick movements confuse its enemies. Well equipped with claws and fangs, it also uses the sharp rocks in its mane as weapons.",
       "Moon": "When properly raised from a young age, it will become a trustworthy partner that will absolutely never betray its Trainer.",
@@ -28239,7 +28298,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/746.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/746.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "wishiwashi-school"
+    ],
     "pokedexEntries": {
       "Sun": "When it's in trouble, its eyes moisten and begin to shine. The shining light attracts its comrades, and they stand together against their enemies.",
       "Moon": "It's awfully weak and notably tasty, so everyone is always out to get it. As it happens, anyone trying to bully it receives a painful lesson.",
@@ -28943,7 +29004,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/774.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/774.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -29037,7 +29112,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/778.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/778.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "mimikyu-busted",
+      "mimikyu-totem-busted",
+      "mimikyu-totem-disguised"
+    ],
     "pokedexEntries": {
       "Sun": "Its actual appearance is unknown. A scholar who saw what was under its rag was overwhelmed by terror and died from the shock.",
       "Moon": "A lonely Pokemon, it conceals its terrifying appearance beneath an old rag so it can get closer to people and other Pokemon.",
@@ -30635,7 +30714,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/849.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/849.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "toxtricity-amped-gmax",
+      "toxtricity-low-key",
+      "toxtricity-low-key-gmax"
+    ],
     "pokedexEntries": {
       "Sword": "When this Pokemon sounds as if it's strumming a guitar, it's actually clawing at the protrusions on its chest to generate electricity.",
       "Shield": "This short-tempered and aggressive Pokemon chugs stagnant water to absorb any toxins it might contain.",
@@ -31183,7 +31266,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/875.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/875.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "eiscue-noice"
+    ],
     "pokedexEntries": {
       "Sword": "It drifted in on the flow of ocean waters from a frigid place. It keeps its head iced constantly to make sure it stays nice and cold.",
       "Shield": "This Pokemon keeps its heat-sensitive head cool with ice. It fishes for its food, dangling its single hair into the sea to lure in prey.",
@@ -31203,7 +31288,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/876.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/876.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "indeedee-female"
+    ],
     "pokedexEntries": {
       "Sword": "It uses the horns on its head to sense the emotions of others. Males will act as valets for those they serve, looking after their every need.",
       "Shield": "Through its horns, it can pick up on the emotions of creatures around it. Positive emotions are the source of its strength.",
@@ -31223,7 +31310,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/877.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/877.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "morpeko-hangry"
+    ],
     "pokedexEntries": {
       "Sword": "As it eats the seeds stored up in its pocket-like pouches, this Pokemon is not just satisfying its constant hunger. It's also generating electricity.",
       "Shield": "It carries electrically roasted seeds with it as if they're precious treasures. No matter how much it eats, it always gets hungry again in short order.",
@@ -31543,7 +31632,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/892.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/892.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "urshifu-rapid-strike",
+      "urshifu-rapid-strike-gmax",
+      "urshifu-single-strike-gmax"
+    ],
     "pokedexEntries": {
       "Sword": "This form of Urshifu is a strong believer in the one-hit ko. Its strategy is to leap in close to foes and land a devastating blow with a hardened fist.",
       "Shield": "Inhabiting the mountains of a distant region, this Pokemon races across sheer cliffs, training its legs and refining its moves.",
@@ -31747,7 +31840,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/902.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/902.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "basculegion-female"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "Clads itself in the souls of comrades that perished before fulfilling their goals of journeying upstream. No other species throughout all Hisui's rivers is Basculegion's equal.",
       "Scarlet": "This Pokémon is cloaked in the souls of its comrades who perished during a punishing journey to the river of their birth.",
@@ -31804,7 +31899,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/905.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/905.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "enamorus-therian"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "When it flies to this land from across the sea, the bitter winter comes to an end. According to legend, this Pokemon's love gives rise to the budding of fresh life across Hisui.",
       "Scarlet": "When it flies to this land from across the sea, the bitter winter comes to an end. According to legend, this Pokemon's love gives rise to the budding of fresh life across Hisui.",
@@ -32017,7 +32114,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/916.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/916.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "oinkologne-female"
+    ],
     "pokedexEntries": {
       "Scarlet": "Oinkologne is proud of its fine, glossy skin. It emits a concentrated scent from the tip of its tail.",
       "Violet": "It entrances female Pokemon with the sweet, alluring scent that wafts from all over its body.",
@@ -32189,7 +32288,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/925.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/925.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "maushold-family-of-three"
+    ],
     "pokedexEntries": {
       "Scarlet": "The two little ones just appeared one day. The group might be a family of related Pokemon, but nobody knows for sure.",
       "Violet": "The larger pair protects the little ones during battles. When facing strong opponents, the whole group will join the fight.",
@@ -32303,7 +32404,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/931.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/931.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "squawkabilly-blue-plumage",
+      "squawkabilly-white-plumage",
+      "squawkabilly-yellow-plumage"
+    ],
     "pokedexEntries": {
       "Scarlet": "These Pokemon prefer to live in cities. They form flocks based on the color of their feathers, and they fight over territory.",
       "Violet": "Green-feathered flocks hold the most sway. When they're out searching for food in the mornings and evenings, it gets very noisy.",
@@ -32932,7 +33037,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/964.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/964.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "palafin-hero"
+    ],
     "pokedexEntries": {
       "Scarlet": "This Pokemon changes its appearance if it hears its allies calling for help. Palafin will never show anybody its moment of transformation.",
       "Violet": "Its physical capabilities are no different than a Finizen's, but when its allies are in danger, it transforms and powers itself up.",
@@ -33194,7 +33301,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/978.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/978.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "tatsugiri-curly-mega",
+      "tatsugiri-droopy",
+      "tatsugiri-droopy-mega",
+      "tatsugiri-stretchy",
+      "tatsugiri-stretchy-mega"
+    ],
     "pokedexEntries": {
       "Scarlet": "This is a small dragon Pokemon. It lives inside the mouth of Dondozo to protect itself from enemies on the outside.",
       "Violet": "Tatsugiri is an extremely cunning Pokemon. It feigns weakness to lure in prey, then orders its partner to attack.",
@@ -33266,7 +33379,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/982.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/982.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "dudunsparce-three-segment"
+    ],
     "pokedexEntries": {
       "Scarlet": "This Pokemon uses its hard tail to make its nest by boring holes into bedrock deep underground. The nest can reach lengths of over six miles.",
       "Violet": "It drives enemies out of its nest by sucking in enough air to fill its long, narrow lungs, then releasing the air in an intense blast.",
@@ -34089,7 +34204,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10001.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10001.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "deoxys-normal",
+      "deoxys-defense",
+      "deoxys-speed"
+    ],
     "pokedexEntries": {
       "Firered": "This Deoxys has transformed into its aggressive guise. It can fool enemies by altering its appearance."
     }
@@ -34104,7 +34223,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10002.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10002.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "deoxys-normal",
+      "deoxys-attack",
+      "deoxys-speed"
+    ],
     "pokedexEntries": {
       "Leafgreen": "When it changes form, an aurora appears. It absorbs attacks by altering its cellular structure."
     }
@@ -34119,7 +34242,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10003.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10003.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "deoxys-normal",
+      "deoxys-attack",
+      "deoxys-defense"
+    ],
     "pokedexEntries": {
       "Emerald": "A Pokemon that mutated from an extraterrestrial virus exposed to a laser beam. Its body is configured for superior agility and speed."
     }
@@ -34134,7 +34261,10 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10004.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10004.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "wormadam-plant",
+      "wormadam-trash"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "Its earthen skin is reasonably hard—it has no problem repelling a Starly's pecking, at least."
     }
@@ -34149,7 +34279,10 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10005.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10005.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "wormadam-plant",
+      "wormadam-sandy"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "Its body, composed of refuse, blends in to the scenery so much as to be inconspicuous. This seems to be the perfect way for the Pokemon to evade the detection of predators."
     }
@@ -34164,7 +34297,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10006.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10006.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "shaymin-land"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "Upon taking in the scent of a particular rare flower, Shaymin is enveloped in light, and its tiny body transforms. I took a whiff of the flower myself, but alas, my body remained unchanged."
     }
@@ -34179,7 +34314,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10007.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10007.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "giratina-altered"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "Giratina loses its legs upon changing into this form. I believe this Pokemon must hail from a world where the heavens and the earth are as one, though I have no way of proving it."
     }
@@ -34390,7 +34527,10 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10016.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10016.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "basculin-red-striped",
+      "basculin-white-striped"
+    ],
     "pokedexEntries": {
       "Black": "Red and blue Basculin get along so poorly, they'll start fighting instantly. These Pokemon are very hostile.",
       "White": "Red and blue Basculin usually do not get along, but sometimes members of one school mingle with the other's school.",
@@ -34418,7 +34558,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10017.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10017.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "darmanitan-standard",
+      "darmanitan-galar-standard",
+      "darmanitan-galar-zen"
+    ],
     "pokedexEntries": {
       "Sword": "Through meditation, it calms its raging spirit and hones its psychic powers.",
       "Shield": "When wounded, it stops moving. It goes as still as stone to meditate, sharpening its mind and spirit."
@@ -34434,7 +34578,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10018.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10018.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "meloetta-aria"
+    ],
     "pokedexEntries": {
       "Legends: Z-A": "Now that it has reclaimed a long-forgotten song, Meloetta captivates everyone with its enchanting dance steps."
     }
@@ -34449,7 +34595,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10019.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10019.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "tornadus-incarnate"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "An example of what is known as a “form change,” though I suspect this strange avian guise to be Tornadus's true form. Tornadus has been sighted crossing the ocean while in this form."
     }
@@ -34464,7 +34612,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10020.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10020.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "thundurus-incarnate"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "Quick as a flash, it materializes out of nowhere. It pulverizes foes into nothingness with showers of devastatingly powerful lightning bolts launched from the string of orbs on its tail."
     }
@@ -34479,7 +34629,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10021.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10021.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "landorus-incarnate"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "Landorus soars through the sky in this form, bestowing plentiful harvests upon the land and earning the people's reverence. It can traverse the whole of Hisui in a mere couple of hours."
     }
@@ -34532,7 +34684,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10024.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10024.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "keldeo-ordinary"
+    ],
     "pokedexEntries": {
       "Sword": "Keldeo has strengthened its resolve for battle, filling its body with power and changing its form.*",
       "Shield": "The power that lay hidden in its body now covers its horn, turning it into a sword that can slice through anything.*",
@@ -34549,7 +34703,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10025.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10025.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "meowstic-male",
+      "meowstic-female-mega",
+      "meowstic-male-mega"
+    ],
     "pokedexEntries": {
       "Sword": "Females are a bit more selfish and aggressive than males. If they don't get what they want, they will torment you with their psychic abilities.",
       "Shield": "If it doesn't hold back when it unleashes its psychic power, it can tear apart a tanker. Its unfriendliness is part of its charm.",
@@ -34568,7 +34726,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10026.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10026.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "aegislash-shield"
+    ],
     "pokedexEntries": {
       "Sword": "This stance is dedicated to offense. It can cleave any opponent with the strength and weight of its steel blade.",
       "Shield": "Once upon a time, a king with an Aegislash reigned over the land. His Pokemon eventually drained him of life, and his kingdom fell with him.",
@@ -34585,7 +34745,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10027.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10027.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "pumpkaboo-average",
+      "pumpkaboo-large",
+      "pumpkaboo-super"
+    ],
     "pokedexEntries": {
       "Sword": "When taking spirits to the afterlife, small Pumpkaboo prefer the spirits of children to those of adults.",
       "Shield": "Small Pumpkaboo are said to be the product of areas where few lost souls lingered.",
@@ -34602,7 +34766,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10028.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10028.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "pumpkaboo-average",
+      "pumpkaboo-small",
+      "pumpkaboo-super"
+    ],
     "pokedexEntries": {
       "Sword": "When taking spirits to the afterlife, large Pumpkaboo prefer the spirits of adults to those of children.",
       "Shield": "Large Pumpkaboo are said to be the product of areas where many lost souls lingered.",
@@ -34619,7 +34787,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10029.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10029.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "pumpkaboo-average",
+      "pumpkaboo-large",
+      "pumpkaboo-small"
+    ],
     "pokedexEntries": {
       "Sword": "Supersized Pumpkaboo are very partial to the spirits of people who were of similarly superior proportions.",
       "Shield": "Massive Pumpkaboo are said to be the product of areas where a great number of lost souls lingered."
@@ -34635,7 +34807,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10030.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10030.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "gourgeist-average",
+      "gourgeist-large",
+      "gourgeist-super"
+    ],
     "pokedexEntries": {
       "Sword": "Small Gourgeist pretend to be children to fool adults. Anyone who falls for the act gets carried away to the hereafter.",
       "Shield": "A small-sized Pumpkaboo evolves into a small-sized Gourgeist. Its bodily proportions also get passed on to its descendants.",
@@ -34652,7 +34828,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10031.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10031.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "gourgeist-average",
+      "gourgeist-small",
+      "gourgeist-super"
+    ],
     "pokedexEntries": {
       "Sword": "Large Gourgeist put on the guise of adults, taking the hands of children to lead them to the afterlife.",
       "Shield": "A large-sized Pumpkaboo evolves into a large-sized Gourgeist. Its bodily proportions also get passed on to its descendants.",
@@ -34669,7 +34849,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10032.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10032.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "gourgeist-average",
+      "gourgeist-large",
+      "gourgeist-small"
+    ],
     "pokedexEntries": {
       "Sword": "Supersized Gourgeist aren't picky. They will forcefully drag anyone off to the afterlife.",
       "Shield": "A supersized Pumpkaboo evolves into a supersized Gourgeist. Its bodily proportions also get passed on to its descendants."
@@ -36942,7 +37126,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10118.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10118.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "zygarde-50",
+      "zygarde-10",
+      "zygarde-50-power-construct",
+      "zygarde-complete",
+      "zygarde-mega"
+    ],
     "pokedexEntries": {
       "X": "When the Kalos region's ecosystem falls into disarray, it appears and reveals its secret power.",
       "Y": "It's hypothesized that it's monitoring those who destroy the ecosystem from deep in the cave where it lives.",
@@ -36965,7 +37155,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10119.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10119.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "zygarde-50",
+      "zygarde-10",
+      "zygarde-10-power-construct",
+      "zygarde-complete",
+      "zygarde-mega"
+    ],
     "pokedexEntries": {
       "X": "When the Kalos region's ecosystem falls into disarray, it appears and reveals its secret power.",
       "Y": "It's hypothesized that it's monitoring those who destroy the ecosystem from deep in the cave where it lives.",
@@ -36988,7 +37184,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10120.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10120.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "zygarde-50",
+      "zygarde-10",
+      "zygarde-10-power-construct",
+      "zygarde-50-power-construct",
+      "zygarde-mega"
+    ],
     "pokedexEntries": {
       "Sun": "This is Zygarde's form at times when it uses its overwhelming power to suppress those who endanger the ecosystem.",
       "Moon": "This is Zygarde's 100% form. It has enough power to overwhelm even Xerneas or Yveltal.",
@@ -37051,7 +37253,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10123.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10123.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "oricorio-baile",
+      "oricorio-pau",
+      "oricorio-sensu"
+    ],
     "pokedexEntries": {
       "Sun": "It beats its wings together to create fire. As it moves in the steps of its beautiful dance, it bathes opponents in intense flames.",
       "Moon": "This Oricorio has sipped red nectar. Its passionate dance moves cause its enemies to combust in both body and mind.",
@@ -37070,7 +37276,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10124.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10124.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "oricorio-baile",
+      "oricorio-pom-pom",
+      "oricorio-sensu"
+    ],
     "pokedexEntries": {
       "Sun": "This Oricorio relaxes by swaying gently. This increases its psychic energy, which it then fires at its enemies.",
       "Moon": "This Oricorio has sipped pink nectar. Its enemies' hearts melt at the sight of its gently swaying hips.",
@@ -37090,7 +37300,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10125.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10125.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "oricorio-baile",
+      "oricorio-pau",
+      "oricorio-pom-pom"
+    ],
     "pokedexEntries": {
       "Sun": "This Oricorio has sipped purple nectar. Its elegant, attractive dance will send the minds and hearts of its enemies to another world.",
       "Moon": "It summons the dead with its dreamy dancing. From their malice, it draws power with which to curse its enemies.",
@@ -37110,7 +37324,10 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10126.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10126.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "lycanroc-midday",
+      "lycanroc-dusk"
+    ],
     "pokedexEntries": {
       "Sun": "The more intimidating the opponent it faces, the more this {{OBP|Pokemon|species}}'s blood boils. It will attack with no regard for its own safety.",
       "Moon": "It goads its enemies into attacking, withstands the hits, and in return, delivers a headbutt, crushing their bones with its rocky mane.",
@@ -37132,7 +37349,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10127.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10127.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "wishiwashi-solo"
+    ],
     "pokedexEntries": {
       "Sun": "Weak Wishiwashi school together to concentrate their power. Their united force makes them the demon of the sea, feared near and far.",
       "Moon": "At their appearance, even Gyarados will flee. When they team up to use Water Gun, its power exceeds that of Hydro Pump.",
@@ -37198,7 +37417,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10130.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10130.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37217,7 +37450,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10131.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10131.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37236,7 +37483,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10132.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10132.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37255,7 +37516,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10133.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10133.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37274,7 +37549,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10134.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10134.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37293,7 +37582,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10135.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10135.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37312,7 +37615,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10136.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10136.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37331,7 +37648,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10137.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10137.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37350,7 +37681,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10138.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10138.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37369,7 +37714,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10139.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10139.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37388,7 +37747,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10140.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10140.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37407,7 +37780,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10141.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10141.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37426,7 +37813,21 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10142.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10142.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "minior-red-meteor",
+      "minior-blue",
+      "minior-blue-meteor",
+      "minior-green",
+      "minior-green-meteor",
+      "minior-indigo",
+      "minior-indigo-meteor",
+      "minior-orange",
+      "minior-orange-meteor",
+      "minior-red",
+      "minior-violet-meteor",
+      "minior-yellow",
+      "minior-yellow-meteor"
+    ],
     "pokedexEntries": {
       "Sun": "Originally making its home in the ozone layer, it hurtles to the ground when the shell enclosing its body grows too heavy.",
       "Moon": "Strong impacts can knock it out of its shell. This Pokemon was born from mutated nanoparticles.",
@@ -37445,7 +37846,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10143.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10143.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "mimikyu-disguised",
+      "mimikyu-totem-busted",
+      "mimikyu-totem-disguised"
+    ],
     "pokedexEntries": {
       "Sun": "After going to all the effort of disguising itself, its neck was broken. Whatever is inside is probably unharmed, but it's still feeling sad.",
       "Moon": "If its neck is broken or its rag torn during an attack, it works through the night to patch it.",
@@ -37468,7 +37873,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10144.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10144.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "mimikyu-disguised",
+      "mimikyu-busted",
+      "mimikyu-totem-busted"
+    ],
     "pokedexEntries": {
       "Sun": "Its actual appearance is unknown. A scholar who saw what was under its rag was overwhelmed by terror and died from the shock.",
       "Moon": "A lonely Pokemon, it conceals its terrifying appearance beneath an old rag so it can get closer to people and other Pokemon.",
@@ -37489,7 +37898,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10145.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10145.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "mimikyu-disguised",
+      "mimikyu-busted",
+      "mimikyu-totem-disguised"
+    ],
     "pokedexEntries": {
       "Sun": "Its actual appearance is unknown. A scholar who saw what was under its rag was overwhelmed by terror and died from the shock.",
       "Moon": "A lonely Pokemon, it conceals its terrifying appearance beneath an old rag so it can get closer to people and other Pokemon.",
@@ -37687,7 +38100,10 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10152.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10152.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "lycanroc-midday",
+      "lycanroc-midnight"
+    ],
     "pokedexEntries": {
       "Ultra Sun": "Bathed in the setting sun of evening, Lycanroc has undergone a special kind of evolution. An intense fighting spirit underlies its calmness.",
       "Ultra Moon": "This strange form is the result of its evolving at dusk. It's very rare in Alola.",
@@ -38105,7 +38521,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10168.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10168.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "mr-mime"
+    ],
     "pokedexEntries": {
       "Sword": "Its talent is tap-dancing. It can also manipulate temperatures to create a floor of ice, which this Pokemon can kick up to use as a barrier.",
       "Shield": "It can radiate chilliness from the bottoms of its feet. It'll spend the whole day tap-dancing on a frozen floor.",
@@ -38269,7 +38687,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10177.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10177.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "darmanitan-standard",
+      "darmanitan-galar-zen",
+      "darmanitan-zen"
+    ],
     "pokedexEntries": {
       "Sword": "On days when blizzards blow through, it comes down to where people live. It stashes food in the snowball on its head, taking it home for later.",
       "Shield": "Though it has a gentle disposition, it's also very strong. It will quickly freeze the snowball on its head before going for a headbutt."
@@ -38285,7 +38707,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10178.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10178.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "darmanitan-standard",
+      "darmanitan-galar-standard",
+      "darmanitan-zen"
+    ],
     "pokedexEntries": {
       "Sword": "Anger has reignited its atrophied flame sac. This Pokemon spews fire everywhere as it rampages indiscriminately.",
       "Shield": "Darmanitan takes this form when enraged. It won't stop spewing flames until its rage has settled, even if its body starts to melt."
@@ -38339,7 +38765,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10181.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10181.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "zygarde-50",
+      "zygarde-10-power-construct",
+      "zygarde-50-power-construct",
+      "zygarde-complete",
+      "zygarde-mega"
+    ],
     "pokedexEntries": {
       "Sun": "Its sharp fangs make short work of finishing off its enemies, but it's unable to maintain this body indefinitely. After a period of time, it falls apart.",
       "Moon": "This is Zygarde's form when about 10% of its cells have been gathered. It runs across the land at speeds greater than 60 mph.",
@@ -38400,7 +38832,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10184.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10184.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "toxtricity-amped",
+      "toxtricity-amped-gmax",
+      "toxtricity-low-key-gmax"
+    ],
     "pokedexEntries": {
       "Sword": "Capable of generating 15,000 volts of electricity, this Pokemon looks down on all that would challenge it.",
       "Shield": "It has an electrical organ on its chest. While generating electricity, it fills its surroundings with what sounds like the strumming of a bass guitar.",
@@ -38419,7 +38855,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10185.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10185.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "eiscue-ice"
+    ],
     "pokedexEntries": {
       "Sword": "The ice covering this Pokemon's face has shattered, revealing a slightly worried expression that many people are enamored with.",
       "Shield": "The hair on its head connects to the surface of its brain. When this Pokemon has something on its mind, its hair chills the air around it.",
@@ -38437,7 +38875,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10186.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10186.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "indeedee-male"
+    ],
     "pokedexEntries": {
       "Sword": "These intelligent Pokemon touch horns with each other to share information between them.",
       "Shield": "They diligently serve people and Pokemon so they can gather feelings of gratitude. The females are particularly good at babysitting.",
@@ -38456,7 +38896,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10187.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10187.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "morpeko-full-belly"
+    ],
     "pokedexEntries": {
       "Sword": "Intense hunger drives it to extremes of violence, and the electricity in its cheek sacs has converted into a {{type|Dark}} energy.",
       "Shield": "Hunger hormones affect its temperament. Until its hunger is appeased, it gets up to all manner of evil deeds.",
@@ -38529,7 +38971,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10191.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10191.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "urshifu-single-strike",
+      "urshifu-rapid-strike-gmax",
+      "urshifu-single-strike-gmax"
+    ],
     "pokedexEntries": {
       "Sword": "It's believed that this Pokemon modeled its fighting style on the flow of a river—sometimes rapid, sometimes calm.",
       "Shield": "This form of Urshifu is a strong believer in defeating foes by raining many blows down on them. Its strikes are nonstop, flowing like a river."
@@ -39056,7 +39502,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10219.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10219.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "toxtricity-amped",
+      "toxtricity-low-key",
+      "toxtricity-low-key-gmax"
+    ],
     "pokedexEntries": {
       "Sword": "Its excessive electric energy is its weapon. This Pokemon can build up more electricity than any thundercloud.",
       "Shield": "Out of control after its own poison penetrated its brain, it tears across the land in a rampage, contaminating the earth with toxic sweat."
@@ -39180,7 +39630,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10226.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10226.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "urshifu-single-strike",
+      "urshifu-rapid-strike",
+      "urshifu-rapid-strike-gmax"
+    ],
     "pokedexEntries": {
       "Sword": "People call it the embodiment of rage. It's said that this Pokemon's terrifying expression and shout will rid the world of malevolence.",
       "Shield": "The energy released by this Pokemon's fists forms shock waves that can blow away Dynamax Pokemon in just one hit."
@@ -39196,7 +39650,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10227.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10227.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "urshifu-single-strike",
+      "urshifu-rapid-strike",
+      "urshifu-single-strike-gmax"
+    ],
     "pokedexEntries": {
       "Sword": "As it waits for the right moment to unleash its Gigantamax power, this Pokemon maintains a perfect one-legged stance. It won't even twitch.",
       "Shield": "All it takes is a glare from this Pokemon to take the lives of those with evil in their hearts—or so they say."
@@ -39212,7 +39670,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10228.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10228.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "toxtricity-amped",
+      "toxtricity-amped-gmax",
+      "toxtricity-low-key"
+    ],
     "pokedexEntries": {
       "Sword": "Its excessive electric energy is its weapon. This Pokemon can build up more electricity than any thundercloud.",
       "Shield": "Out of control after its own poison penetrated its brain, it tears across the land in a rampage, contaminating the earth with toxic sweat."
@@ -39540,7 +40002,10 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10247.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10247.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "basculin-red-striped",
+      "basculin-blue-striped"
+    ],
     "pokedexEntries": {
       "Black": "Red and blue Basculin get along so poorly, they'll start fighting instantly. These Pokemon are very hostile.",
       "White": "Red and blue Basculin usually do not get along, but sometimes members of one school mingle with the other's school.",
@@ -39568,7 +40033,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10248.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10248.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "basculegion-male"
+    ],
     "pokedexEntries": {
       "Scarlet": "The souls of its comrades cloak its body and propel it effortlessly through even raging rapids.",
       "Violet": "It can afflict a target with terrifying illusions that are under its control. The deeper the sadness in its friends' souls, the paler Basculegion becomes."
@@ -39584,7 +40051,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10249.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10249.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "enamorus-incarnate"
+    ],
     "pokedexEntries": {
       "Legends Arceus": "A different guise from its feminine humanoid form. From the clouds, it descends upon those who treat any form of life with disrespect and metes out wrathful, ruthless punishment."
     }
@@ -39677,7 +40146,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10254.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10254.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "oinkologne-male"
+    ],
     "pokedexEntries": {
       "Scarlet": "This Pokemon sends a flowerlike scent wafting about. Well-developed muscles in its legs allow it to leap more than 16 feet with no trouble at all.",
       "Violet": "This is a meticulous Pokemon that likes to keep things tidy. It shrouds itself in a floral aroma that soothes the Pokemon around it."
@@ -39693,7 +40164,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10255.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10255.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "dudunsparce-two-segment"
+    ],
     "pokedexEntries": {
       "Scarlet": "This Pokemon uses its hard tail to make its nest by boring holes into bedrock deep underground. The nest can reach lengths of over six miles.",
       "Violet": "It drives enemies out of its nest by sucking in enough air to fill its long, narrow lungs, then releasing the air in an intense blast.",
@@ -39710,7 +40183,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10256.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10256.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "palafin-zero"
+    ],
     "pokedexEntries": {
       "Scarlet": "This Pokemon's ancient genes have awakened. It is now so extraordinarily strong that it can easily lift a cruise ship with one fin.",
       "Violet": "This hero of the ocean swims at a speed of 50 knots and saves drowning people and Pokemon."
@@ -39726,7 +40201,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10257.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10257.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "maushold-family-of-four"
+    ],
     "pokedexEntries": {
       "Scarlet": "The two little ones just appeared one day. The group might be a family of related Pokemon, but nobody knows for sure.",
       "Violet": "The larger pair protects the little ones during battles. When facing strong opponents, the whole group will join the fight.",
@@ -39743,7 +40220,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10258.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10258.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "tatsugiri-curly",
+      "tatsugiri-curly-mega",
+      "tatsugiri-droopy-mega",
+      "tatsugiri-stretchy",
+      "tatsugiri-stretchy-mega"
+    ],
     "pokedexEntries": {
       "Scarlet": "This species' differing colors and patterns are apparently the result of Tatsugiri changing itself to suit the preferences of the prey it lures in.",
       "Violet": "This Pokemon tricks its opponents by playing dead. It is small and weak, but it uses its smarts to survive.",
@@ -39760,7 +40243,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10259.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10259.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "tatsugiri-curly",
+      "tatsugiri-curly-mega",
+      "tatsugiri-droopy",
+      "tatsugiri-droopy-mega",
+      "tatsugiri-stretchy-mega"
+    ],
     "pokedexEntries": {
       "Scarlet": "Bird Pokemon are its main prey. This Pokemon knows it's weak, so it hunts with a partner.",
       "Violet": "It's one of the most intelligent dragon Pokemon. It camouflages itself by inflating its throat sac.",
@@ -39777,7 +40266,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10260.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10260.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "squawkabilly-green-plumage",
+      "squawkabilly-white-plumage",
+      "squawkabilly-yellow-plumage"
+    ],
     "pokedexEntries": {
       "Scarlet": "The largest of their flocks can contain more than 50 individuals. They fly around towns and forests, searching for food and making a racket.",
       "Violet": "Blue-feathered Squawkabilly view their green-feathered counterparts as rivals, since the latter make up the largest, most powerful groups.",
@@ -39794,7 +40287,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10261.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10261.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "squawkabilly-green-plumage",
+      "squawkabilly-blue-plumage",
+      "squawkabilly-white-plumage"
+    ],
     "pokedexEntries": {
       "Scarlet": "These Squawkabilly are hotheaded, and their fighting style is vicious. They’ll leap within reach of their foes to engage in close combat.",
       "Violet": "The yellow Squawkabilly are especially fierce. They've even been known to drive other bird Pokemon out of town.",
@@ -39811,7 +40308,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10262.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10262.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "squawkabilly-green-plumage",
+      "squawkabilly-blue-plumage",
+      "squawkabilly-yellow-plumage"
+    ],
     "pokedexEntries": {
       "Scarlet": "This Pokemon dislikes being alone. It has a strong sense of community and survives by cooperating with allies.",
       "Violet": "Though these Squawkabilly are the fewest in number, they have no trouble living in towns since they blend in with the white buildings.",
@@ -40430,7 +40931,9 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10295.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10295.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "pyroar-male"
+    ],
     "pokedexEntries": {
       "Legends: Z-A": "This Pokemon spews flames hotter than 18,000 degrees Fahrenheit. It swings around its grand, blazing mane as it protects its allies."
     }
@@ -40531,7 +41034,13 @@
     "spriteUrl": "",
     "shinySpriteUrl": "",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "zygarde-50",
+      "zygarde-10",
+      "zygarde-10-power-construct",
+      "zygarde-50-power-construct",
+      "zygarde-complete"
+    ],
     "pokedexEntries": {
       "Legends: Z-A": "In response to people's emotions during an unprecedented crisis, Zygarde Mega Evolves and calms the situation with its unmatched power."
     }
@@ -40757,7 +41266,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10314.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10314.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "meowstic-male",
+      "meowstic-female",
+      "meowstic-female-mega"
+    ],
     "pokedexEntries": {
       "Legends: Z-A": "Mega Meowstic can use its psychic power to compress or expand anything. It overwhelms foes by contorting space itself."
     }
@@ -40895,7 +41408,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10322.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10322.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "tatsugiri-curly",
+      "tatsugiri-droopy",
+      "tatsugiri-droopy-mega",
+      "tatsugiri-stretchy",
+      "tatsugiri-stretchy-mega"
+    ],
     "pokedexEntries": {
       "Scarlet": "This is a small dragon Pokemon. It lives inside the mouth of Dondozo to protect itself from enemies on the outside.",
       "Violet": "Tatsugiri is an extremely cunning Pokemon. It feigns weakness to lure in prey, then orders its partner to attack.",
@@ -40915,7 +41434,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10323.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10323.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "tatsugiri-curly",
+      "tatsugiri-curly-mega",
+      "tatsugiri-droopy",
+      "tatsugiri-stretchy",
+      "tatsugiri-stretchy-mega"
+    ],
     "pokedexEntries": {
       "Legends: Z-A": "It solidifies the energy of Mega Evolution, building up an overflowing pile to launch as projectiles. These projectiles explode on contact."
     }
@@ -40930,7 +41455,13 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10324.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10324.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "tatsugiri-curly",
+      "tatsugiri-curly-mega",
+      "tatsugiri-droopy",
+      "tatsugiri-droopy-mega",
+      "tatsugiri-stretchy"
+    ],
     "pokedexEntries": {
       "Legends: Z-A": "Using the energy of Mega Evolution, it creates a dish to ride upon, allowing it to move with total freedom-even through the air."
     }
@@ -40962,7 +41493,11 @@
     "spriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10326.png",
     "shinySpriteUrl": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/10326.png",
     "evolvesTo": [],
-    "forms": [],
+    "forms": [
+      "meowstic-male",
+      "meowstic-female",
+      "meowstic-male-mega"
+    ],
     "pokedexEntries": {
       "Legends: Z-A": "Mega Meowstic can use its psychic power to compress or expand anything. It overwhelms foes by contorting space itself."
     }

@@ -38,7 +38,7 @@ abstract class PokedexDatabase : RoomDatabase() {
             }
         }
 
-        const val ASSET_DATA_VERSION = 15
+        const val ASSET_DATA_VERSION = 16
 
         fun syncAssetDataIfNeeded(context: Context, dao: PokemonDao) {
             val prefs = context.getSharedPreferences("pokedex_prefs", Context.MODE_PRIVATE)

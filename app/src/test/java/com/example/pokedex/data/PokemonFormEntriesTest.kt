@@ -61,4 +61,15 @@ class PokemonFormEntriesTest {
         }
         assertTrue(entries(data.getValue("wooper-paldea")).has("Scarlet"))
     }
+
+    @Test
+    fun `every form record lists its siblings so the Forms dialog can reach them`() {
+        val data = records()
+        for (name in listOf("deoxys-normal", "wormadam-plant", "giratina-altered", "shaymin-land", "zygarde-50", "tatsugiri-curly")) {
+            val forms = data.getValue(name).getJSONArray("forms")
+            assertTrue("$name has no forms list", forms.length() > 0)
+        }
+        val deoxys = data.getValue("deoxys-normal").getJSONArray("forms").toString()
+        assertTrue(deoxys.contains("deoxys-attack") && deoxys.contains("deoxys-speed"))
+    }
 }
