@@ -1,3 +1,18 @@
+# 🚀 Release Notes - Bori-dex v2.0.8 (Build 25)
+**Platform:** Android 7.0+ (API 24–36) · **Binary:** `Bori-dex-v2.0.8.apk`
+
+### What's New in v2.0.8
+- **Names sound the way they are really said:** 24 names respelled so the voice says them like the games and anime do, checked against a reference pronunciation video. Vikavolt, Cetitan, Giratina, Purugly, Meloetta Pirouette, Primeape, Feebas, Latias, Grafaiai, Toxtricity Low Key, Dustox, Pichu and Torracat, plus the whole Nidoran family (Nidoran, Nidorina, Nidorino, Nidoqueen, Nidoking all share the "Nee doh" start). Nidoran female and male now just say the name; the symbol and colours on screen show which is which.
+- **All forms reachable:** about 35 species (Deoxys, Wormadam, Giratina, Shaymin, Basculin, Zygarde, Minior, Tatsugiri and more) had an empty forms list, so the Forms dialog never showed their other forms. Fixed.
+- **Guide icons:** Aurora Ticket, Mystic Ticket and Deoxys Birth Island now use their own sprites instead of the Eon Ticket.
+- **Dev tooling:** the voice audit harness now picks the voice in the same local-first order as the app; `tools/voice_fix_batch.py` holds every respelling.
+
+### Known / not in this release
+- About 50 more names are still being ear-checked for voice.
+- Scanner model is unchanged; Fold voice check and cover-screen auto-close check still pending.
+
+---
+
 # 🚀 Release Notes - Bori-dex v2.0.7 (Build 24)
 **Platform:** Android 7.0+ (API 24–36) · **Binary:** `Bori-dex-v2.0.7.apk`
 
